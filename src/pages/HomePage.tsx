@@ -400,8 +400,8 @@ export default function HomePage() {
             },
             {
               name: "Full Stack",
-              price: "Custom",
-              period: "/package",
+              price: "₹450",
+              period: "/piece",
               description: "Full stack NFC card with digital menu, stock management, and web services.",
               features: [
                 "Full stack NFC card",
