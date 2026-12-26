@@ -567,9 +567,9 @@ ${waveGlsl}`)
         {scrollHint && (
           <div
             ref={hintRef}
-            className="pointer-events-none absolute inset-x-0 top-[62%] flex -translate-y-1/2 justify-center px-[var(--gutter)] will-change-[opacity]"
+            className="pointer-events-none absolute inset-0 flex items-center justify-center px-[var(--gutter)] will-change-[opacity]"
           >
-            <p className="rounded-full bg-background/50 px-3.5 py-1 text-[length:var(--text-label)] lowercase tracking-[0.06em] text-foreground/90 backdrop-blur-sm [filter:drop-shadow(0_2px_12px_color-mix(in_srgb,var(--background)_95%,transparent))]">
+            <p className="text-[0.75rem] font-normal lowercase tracking-[0.12em] text-foreground/75 [filter:drop-shadow(0_2px_10px_color-mix(in_srgb,var(--background)_95%,transparent))]">
               {scrollHint}
             </p>
           </div>

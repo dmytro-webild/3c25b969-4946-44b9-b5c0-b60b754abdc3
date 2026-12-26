@@ -13,7 +13,7 @@ export default function HomePage() {
       <div id="hero" data-webild-section="ScreenWellHero" data-webild-section-id="ScreenWellHero-1" data-section="hero">
         <ScreenWellHero
           title=""
-          scrollHint="scroll dive in"
+          scrollHint="scroll to dive in"
           align="left"
           screens={[
             {
@@ -465,57 +465,88 @@ export default function HomePage() {
           label="Web Pricing"
           title="Custom Web Development Plans"
           mutedTitle="Built for Growth"
-          description="Fast, self-editable websites, live digital menus, and stock management systems built around how your business runs."
+          description="From fast landing pages to full-stack SaaS platforms — choose the plan built for your business goals."
           items={[
             {
-              name: "Business Website",
-              price: "₹4999 ",
+              name: "Starter",
+              price: "₹4,999",
               period: "/project",
-              description: "Entry/landing page-for protfolios & single event....",
+              description: "Entry & landing page website built as a clean 1-page site ready to launch fast.",
               features: [
-                "1 page landing website",
-                "Self-editable content setup",
-                "Mobile-responsible design",
-                ""
+                "1-page landing website",
+                "Mobile-responsive layout",
+                "Clean, fast-loading build",
+                "6 months free maintenance"
               ],
+              tech: ["React", "TypeScript", "Tailwind CSS", "Vite"],
               button: {
                 text: "Get Started",
                 href: "#contact"
               }
             },
             {
-              name: "Digital Menu",
-              price: "₹14,999",
-              period: "/project",
-              description: "Interactive digital menu connected directly to smart NFC cards for instant updates.",
+              name: "Flow",
+              price: "Custom",
+              description: "Built for small businesses, agencies, and growing brands that need a multi-page presence.",
               features: [
-                "Upto 5 pages",
+                "Up to 5 pages",
                 "Custom UI/UX design",
-                "Zero app download required",
-                "Easy menu item edits anytime"
+                "Mobile-responsive layout",
+                "6 months free maintenance"
               ],
+              tech: ["React", "TypeScript", "Tailwind CSS", "Motion"],
               button: {
                 text: "Get Started",
                 href: "#contact"
               }
             },
             {
-              name: "Web + Stock System",
-              price: "₹24,999",
-              period: "/project",
-              description: "Complete web solution combining a self-editable website, digital menu, and stock management.",
+              name: "Hype",
+              price: "Custom",
+              description: "Premium high-performance website built for speed, SEO visibility, and standout visuals.",
               features: [
-                "Custom editable business website",
-                "Digital menu integration",
-                "Live stock management service",
-                "Analytics and setup support"
+                "Up to 10 pages",
+                "SEO setup & optimization",
+                "Custom UI/UX design",
+                "Custom 3D animations",
+                "6 months free maintenance"
               ],
+              tech: ["React", "Three.js", "Motion", "Tailwind CSS"],
+              button: {
+                text: "Get Started",
+                href: "#contact"
+              }
+            },
+            {
+              name: "Popular",
+              price: "Custom",
+              featured: true,
+              description: "Custom full-stack web app for SaaS, portals, and data-driven websites.",
+              features: [
+                "SaaS, portal & data-driven web app",
+                "Admin panel & dashboard",
+                "Database & backend integration",
+                "1 year free maintenance"
+              ],
+              tech: ["React", "Node.js", "REST API", "Database"],
               button: {
                 text: "Get Started",
                 href: "#contact"
               }
             }
           ]}
+          note={{
+            label: "Post-Launch Support",
+            title: "Maintenance Plans",
+            price: "₹500 – ₹2,500",
+            period: "/month",
+            description: "Pricing depends on plan type and server costs. Starter, Flow & Hype include 6 months free maintenance; Popular includes 1 year free maintenance.",
+            items: [
+              "Uptime monitoring",
+              "Security patches",
+              "Minor text & image updates"
+            ]
+          }}
         />
       </div>
 
@@ -575,6 +606,13 @@ export default function HomePage() {
           messageLabel="Project Details"
           submitText="Send Inquiry"
           variant="status"
+          status={{
+            online: "Direct Connect",
+            responseLabel: "Hours",
+            responseValue: "10:00 AM – 6:00 PM",
+            phone: "8569818894",
+            email: "k9176699@gmail.com"
+          }}
           avatars={[
             {
               imageSrc: "https://img.b2bpic.net/free-photo/businessman-posing-cafe_1157-45700.jpg",
