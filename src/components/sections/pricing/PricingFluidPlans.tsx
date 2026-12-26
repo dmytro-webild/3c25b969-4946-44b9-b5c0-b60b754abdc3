@@ -11,9 +11,20 @@ type Plan = {
   period?: string;
   description?: string;
   features?: string[];
+  tech?: string[];
+  featured?: boolean;
   button?: { text: string; href: string };
   imageSrc?: string;
   imageAlt?: string;
+};
+
+type MaintenanceNote = {
+  label?: string;
+  title: string;
+  price: string;
+  period?: string;
+  description?: string;
+  items?: string[];
 };
 
 type PricingFluidPlansProps = {
@@ -23,6 +34,7 @@ type PricingFluidPlansProps = {
   description?: string;
   button?: { text: string; href: string };
   items?: Plan[];
+  note?: MaintenanceNote;
   className?: string;
 };
 
@@ -56,7 +68,7 @@ const DEFAULT_ITEMS: Plan[] = [
 const columns = (count: number) => {
   if (count <= 1) return "mx-auto max-w-[28rem] grid-cols-1";
   if (count === 2) return "grid-cols-1 lg:grid-cols-2";
-  if (count === 4) return "grid-cols-1 lg:grid-cols-2 xl:grid-cols-4";
+  if (count === 4) return "grid-cols-1 md:grid-cols-2 xl:grid-cols-4";
   return "grid-cols-1 lg:grid-cols-3";
 };
 
@@ -67,10 +79,12 @@ export default function PricingFluidPlans({
   description = "Start small and add people, accounts and automations as you need them. Every plan includes a 14 day free trial.",
   button,
   items = DEFAULT_ITEMS,
+  note,
   className = "",
 }: PricingFluidPlansProps) {
   const reduce = useReducedMotion();
   const { ease, base, fast } = useKitMotion();
+  const compact = items.length >= 4;
 
   const rise = (delay: number) => ({
     initial: reduce ? false : { opacity: 0, y: 16 },
@@ -119,7 +133,7 @@ export default function PricingFluidPlans({
               initial={reduce ? false : "hide"}
               whileInView="show"
               viewport={{ once: true, margin: "0px 0px -10% 0px" }}
-              className="kit-card flex min-w-0 flex-col p-3"
+              className={`kit-card flex min-w-0 flex-col p-3 ${plan.featured ? "ring-1 ring-accent/45" : ""}`}
             >
               <motion.div
                 variants={{
@@ -132,21 +146,22 @@ export default function PricingFluidPlans({
                   seed={70 + index}
                   imageSrc={plan.imageSrc}
                   imageAlt={plan.imageAlt}
-                  className="flex aspect-[16/8] flex-col items-start justify-between gap-4 rounded-[var(--radius-image)] p-[clamp(0.75rem,1.4vw,1rem)] xl:aspect-[16/9]"
+                  className={`flex flex-col items-start justify-between gap-4 rounded-[var(--radius-image)] p-[clamp(0.75rem,1.4vw,1rem)] ${compact ? "aspect-[16/10]" : "aspect-[16/8] xl:aspect-[16/9]"}`}
                 >
                   <motion.div
                     variants={{ hide: { opacity: 0, y: 12, scale: 0.96 }, show: { opacity: 1, y: 0, scale: 1 } }}
                     transition={{ duration: base, ease, delay: 0.2 + index * 0.05 }}
-                    className="rounded-full border border-white/15 bg-black/30 px-3 py-1 text-white backdrop-blur-md"
+                    className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-black/30 px-3 py-1 text-white backdrop-blur-md"
                   >
+                    {plan.featured && <span aria-hidden="true" className="size-1.5 rounded-full bg-accent" />}
                     <p className="whitespace-nowrap text-[length:var(--text-small)] font-medium leading-[1.4]">{plan.name}</p>
                   </motion.div>
                   <motion.div
                     variants={{ hide: { opacity: 0, y: 24, scale: 0.96 }, show: { opacity: 1, y: 0, scale: 1 } }}
                     transition={{ duration: base, ease, delay: 0.25 + index * 0.05 }}
-                    className="flex max-w-full items-baseline gap-1.5 rounded-[var(--radius)] border border-white/15 bg-black/30 px-4 py-2.5 text-white backdrop-blur-md"
+                    className={`flex max-w-full flex-wrap items-baseline gap-1.5 rounded-[var(--radius)] border border-white/15 bg-black/30 text-white backdrop-blur-md ${compact ? "px-3 py-2" : "px-4 py-2.5"}`}
                   >
-                    <p className="whitespace-nowrap text-[length:var(--text-h1)] font-medium leading-none tracking-[-0.04em] tabular-nums">{plan.price}</p>
+                    <p className={`whitespace-nowrap font-medium leading-none tracking-[-0.04em] tabular-nums ${compact ? "text-[length:var(--text-h2)]" : "text-[length:var(--text-h1)]"}`}>{plan.price}</p>
                     {plan.period && <p className="whitespace-nowrap text-[length:var(--text-small)] text-white/65">{plan.period}</p>}
                   </motion.div>
                 </FluidPanel>
@@ -171,7 +186,7 @@ export default function PricingFluidPlans({
                   />
                 </div>
                 {plan.features && plan.features.length > 0 && (
-                  <ul className="mb-7 mt-5 flex flex-col gap-3">
+                  <ul className={`${plan.tech && plan.tech.length > 0 ? "mb-5" : "mb-7"} mt-5 flex flex-col gap-3`}>
                     {plan.features.map((feature, row) => (
                       <motion.li
                         key={`${feature}-${row}`}
@@ -187,18 +202,73 @@ export default function PricingFluidPlans({
                     ))}
                   </ul>
                 )}
+                {plan.tech && plan.tech.length > 0 && (
+                  <div className="mb-7 mt-auto border-t border-border pt-4">
+                    <p className="text-[length:var(--text-label)] text-muted-foreground">Tech Stack</p>
+                    <ul className="mt-2.5 flex flex-wrap gap-1.5">
+                      {plan.tech.map((item) => (
+                        <li
+                          key={item}
+                          className="rounded-md border border-border bg-background/70 px-2 py-1 text-[length:var(--text-label)] leading-none text-foreground/80"
+                        >
+                          {item}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
                 {plan.button && (
                   <RevealCircleButton
                     href={plan.button.href}
                     text={plan.button.text}
                     variant="primary"
-                    className="mt-auto w-full"
+                    className={`${plan.tech && plan.tech.length > 0 ? "" : "mt-auto "}w-full`}
                   />
                 )}
               </div>
             </motion.li>
           ))}
         </ul>
+
+        {note && (
+          <motion.div
+            {...rise(0.16)}
+            className="kit-card mt-[var(--gap)] flex flex-col gap-6 p-[clamp(1.25rem,2.4vw,1.75rem)] lg:flex-row lg:items-center lg:justify-between"
+          >
+            <div className="min-w-0 max-w-[36rem]">
+              {note.label && (
+                <p className="text-[length:var(--text-label)] text-accent">{note.label}</p>
+              )}
+              <div className="mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                <h3 className="text-[length:var(--text-h3)] font-medium leading-[1.2] tracking-[-0.02em] text-foreground">
+                  {note.title}
+                </h3>
+                <p className="whitespace-nowrap text-[length:var(--text-body-lg)] font-medium tabular-nums text-foreground">
+                  {note.price}
+                  {note.period && <span className="ml-1 text-[length:var(--text-small)] font-normal text-muted-foreground">{note.period}</span>}
+                </p>
+              </div>
+              {note.description && (
+                <p className="mt-2 text-balance text-[length:var(--text-small)] leading-[1.55] text-muted-foreground">
+                  {note.description}
+                </p>
+              )}
+            </div>
+            {note.items && note.items.length > 0 && (
+              <ul className="flex flex-wrap gap-2 lg:max-w-[28rem] lg:justify-end">
+                {note.items.map((item) => (
+                  <li
+                    key={item}
+                    className="inline-flex items-center gap-2 rounded-full border border-border bg-background/70 px-3.5 py-2 text-[length:var(--text-small)] text-foreground/85"
+                  >
+                    <Check size={13} className="shrink-0 text-accent" aria-hidden="true" />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </motion.div>
+        )}
       </div>
     </section>
   );

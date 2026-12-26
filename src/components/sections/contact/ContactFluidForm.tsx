@@ -2,7 +2,7 @@ import { useRef } from "react";
 import { motion, useInView, useReducedMotion, useScroll, useTransform } from "motion/react";
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
-import { Sparkle } from "lucide-react";
+import { Clock, Mail, Phone, Sparkle } from "lucide-react";
 import FluidPanel from "@/components/kit/FluidPanel";
 import MutedAccentTitle from "@/components/kit/MutedAccentTitle";
 import { useImageReady, useKitMotion } from "@/components/kit/kitMotion";
@@ -38,7 +38,7 @@ type ContactFluidFormProps = {
 
 type Avatar = { imageSrc?: string; imageAlt?: string; initials?: string };
 type Calendar = { title?: string; days?: { label: string; date: string }[]; activeDay?: number; slots?: string[]; buttonText?: string; href?: string };
-type Status = { online?: string; responseLabel?: string; responseValue?: string; queue?: { title: string; meta: string; done?: boolean }[] };
+type Status = { online?: string; responseLabel?: string; responseValue?: string; phone?: string; email?: string; queue?: { title: string; meta: string; done?: boolean }[] };
 
 const px = (id: number) => `https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&w=160`;
 
@@ -138,7 +138,7 @@ const ContactFluidForm = ({
             <motion.div
               variants={{ hide: { clipPath: "inset(48% 0% 48% 0% round 14px)" }, show: { clipPath: "inset(0% 0% 0% 0% round 14px)" } }}
               transition={{ duration: 0.9, ease }}
-              className="relative aspect-[4/3] min-h-[17rem] overflow-hidden rounded-[var(--radius-image)] lg:aspect-auto lg:h-full"
+              className="relative min-h-[21rem] overflow-hidden rounded-[var(--radius-image)] lg:h-full"
             >
               <motion.div style={reduce ? undefined : { y: drift }} className="absolute inset-x-0 -inset-y-[6%] will-change-transform">
                 <FluidPanel seed={120} imageSrc={imageSrc} imageAlt={imageAlt} className="h-full w-full" />
@@ -147,8 +147,8 @@ const ContactFluidForm = ({
                 <motion.div
                   variants={{ hide: { opacity: 0, y: 24, scale: 0.96 }, show: { opacity: 1, y: 0, scale: 1, transition: { duration: base, ease, delay: 0.2, delayChildren: 0.3, staggerChildren: 0.06 } } }}
                   className={cn(
-                    "rounded-[var(--radius)] border border-white/15 bg-black/30 p-3 text-white backdrop-blur-md",
-                    variant === "reply" ? "flex w-max max-w-full items-center gap-3" : "flex w-full max-w-[21rem] flex-col gap-3",
+                    "rounded-[var(--radius)] border border-white/15 bg-black/30 text-white backdrop-blur-md",
+                    variant === "reply" ? "flex w-max max-w-full items-center gap-3 p-3" : "flex w-full max-w-[23rem] flex-col gap-3 p-4",
                   )}
                 >
                   {variant === "reply" && (
@@ -211,10 +211,39 @@ const ContactFluidForm = ({
                         </motion.div>
                       )}
                       {status.responseValue && (
-                        <motion.div variants={row} className="flex items-baseline justify-between gap-4 border-t border-white/10 pt-3">
-                          <p className="text-[length:var(--text-small)] text-white/70">{status.responseLabel}</p>
-                          <p className="whitespace-nowrap text-[length:var(--text-h3)] font-medium leading-none tabular-nums">{status.responseValue}</p>
+                        <motion.div variants={row} className="flex items-center justify-between gap-4 border-t border-white/10 pt-3">
+                          <div className="flex items-center gap-2 text-white/75">
+                            <Clock aria-hidden="true" size={14} className="shrink-0" />
+                            <p className="text-[length:var(--text-small)]">{status.responseLabel}</p>
+                          </div>
+                          <p className="whitespace-nowrap text-[length:var(--text-small)] font-medium leading-none tabular-nums text-white">{status.responseValue}</p>
                         </motion.div>
+                      )}
+                      {status.phone && (
+                        <motion.a
+                          variants={row}
+                          href={`tel:${status.phone.replace(/\s+/g, "")}`}
+                          className="flex items-center justify-between gap-4 border-t border-white/10 pt-3 text-white transition-opacity hover:opacity-80"
+                        >
+                          <div className="flex items-center gap-2 text-white/75">
+                            <Phone aria-hidden="true" size={14} className="shrink-0" />
+                            <p className="text-[length:var(--text-small)]">Phone</p>
+                          </div>
+                          <p className="whitespace-nowrap text-[length:var(--text-small)] font-medium leading-none tabular-nums">{status.phone}</p>
+                        </motion.a>
+                      )}
+                      {status.email && (
+                        <motion.a
+                          variants={row}
+                          href={`mailto:${status.email}`}
+                          className="flex items-center justify-between gap-4 border-t border-white/10 pt-3 text-white transition-opacity hover:opacity-80"
+                        >
+                          <div className="flex shrink-0 items-center gap-2 text-white/75">
+                            <Mail aria-hidden="true" size={14} className="shrink-0" />
+                            <p className="text-[length:var(--text-small)]">Email</p>
+                          </div>
+                          <p className="min-w-0 truncate text-[length:var(--text-small)] font-medium leading-[1.3]">{status.email}</p>
+                        </motion.a>
                       )}
                       {status.queue && status.queue.length > 0 && (
                         <div className="flex flex-col">
