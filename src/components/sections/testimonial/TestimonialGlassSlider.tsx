@@ -1,9 +1,11 @@
-import { useCallback, useState, type KeyboardEvent } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { motion, useReducedMotion } from "motion/react";
+import useEmblaCarousel from "embla-carousel-react";
+import type { EmblaCarouselType } from "embla-carousel";
+import { ArrowLeft, ArrowRight, Sparkle } from "lucide-react";
+import { useKitMotion, usePreloadImages } from "@/components/kit/kitMotion";
 import MutedAccentTitle from "@/components/kit/MutedAccentTitle";
 import Media from "@/components/kit/Media";
-import { useKitMotion } from "@/components/kit/kitMotion";
 
 type Testimonial = {
   quote: string;
@@ -12,8 +14,6 @@ type Testimonial = {
   metric?: string;
   imageSrc: string;
   imageAlt?: string;
-  caseStudyLabel?: string;
-  caseStudyHref?: string;
 };
 
 type TestimonialGlassSliderProps = {
@@ -26,191 +26,139 @@ type TestimonialGlassSliderProps = {
   className?: string;
 };
 
+const photo = (id: number) => `https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&w=400`;
+
 const defaultItems: Testimonial[] = [
-  {
-    quote: "Replacing paper cards with one smart tap transformed how quickly new clients save our details and get in touch.",
-    name: "Rohan Sharma",
-    role: "Owner, Studio North",
-    imageSrc: "https://img.b2bpic.net/free-photo/businessman-posing-cafe_1157-45700.jpg?_wi=1",
-    imageAlt: "Portrait of a business owner",
-  },
+  { quote: "We used to close the month in a week. Now it takes an afternoon and nobody touches a spreadsheet.", name: "Elena Hart", role: "Founder, Nordly Studio", metric: "-12h / week", imageSrc: photo(1036623) },
+  { quote: "Late invoices were our biggest worry. The reminders go out on their own and clients actually pay.", name: "Rafael Ortiz", role: "Owner, Kestrel Cloud", metric: "2x faster paid", imageSrc: photo(6605421) },
+  { quote: "I finally see earnings, spending and tax in one place before I make a call.", name: "Anika Shah", role: "Operations lead, Halo Goods", metric: "1 view", imageSrc: photo(7006690) },
+  { quote: "Our accountant gets clean reports every month without asking us for anything.", name: "Daan Visser", role: "Co-founder, Visser & Berg", metric: "0 exports", imageSrc: photo(10960029) },
 ];
 
 const TestimonialGlassSlider = ({
-  label = "Client Perspectives",
-  title = "Trusted in Every Handshake",
-  mutedTitle = "Every Handshake",
-  description = "Short notes from teams using smart NFC cards and custom web builds to connect faster.",
+  label = "Customers",
+  title = "Teams that stopped chasing numbers.",
+  mutedTitle = "stopped chasing numbers.",
+  description = "Small teams run their money on Veyra. Here is what changed once the numbers kept themselves up to date.",
   items = defaultItems,
   ariaLabel,
   className = "",
 }: TestimonialGlassSliderProps) => {
   const reduce = useReducedMotion() ?? false;
-  const { ease, base } = useKitMotion();
-  const [active, setActive] = useState(0);
-  const [direction, setDirection] = useState(1);
-  const total = items.length;
+  const kit = useKitMotion();
+  const [emblaRef, emblaApi] = useEmblaCarousel({ align: "start", containScroll: "trimSnaps" });
+  const sectionRef = useRef<HTMLElement>(null);
+  usePreloadImages(sectionRef, "150%");
+  const [edges, setEdges] = useState({ prev: false, next: false });
 
-  const goTo = useCallback(
-    (nextIndex: number) => {
-      if (total <= 1) return;
-      const wrapped = ((nextIndex % total) + total) % total;
-      if (wrapped === active) return;
-      setDirection(nextIndex > active ? 1 : -1);
-      setActive(wrapped);
-    },
-    [active, total]
-  );
+  const onSelect = useCallback((api: EmblaCarouselType) => {
+    setEdges({ prev: api.canScrollPrev(), next: api.canScrollNext() });
+  }, []);
 
-  const onKeyDown = (event: KeyboardEvent<HTMLElement>) => {
-    if (total <= 1) return;
-    if (event.key === "ArrowRight") {
-      event.preventDefault();
-      goTo(active + 1);
-    } else if (event.key === "ArrowLeft") {
-      event.preventDefault();
-      goTo(active - 1);
-    }
-  };
+  useEffect(() => {
+    if (!emblaApi) return;
+    onSelect(emblaApi);
+    emblaApi.on("select", onSelect).on("reInit", onSelect);
+    return () => {
+      emblaApi.off("select", onSelect).off("reInit", onSelect);
+    };
+  }, [emblaApi, onSelect]);
 
-  if (total === 0) return null;
-
-  const current = items[active];
-  const progress = ((active + 1) / total) * 100;
+  const rise = (delay: number) => ({
+    initial: reduce ? false : { opacity: 0, y: 16 },
+    whileInView: { opacity: 1, y: 0 },
+    viewport: { once: true, margin: "0px 0px -8% 0px" },
+    transition: { duration: kit.base, ease: kit.ease, delay },
+  });
 
   return (
-    <section
-      aria-label={ariaLabel ?? title ?? "Testimonials"}
-      onKeyDown={onKeyDown}
-      tabIndex={-1}
-      className={`relative py-[var(--section-space)] text-foreground outline-none ${className}`}
-    >
+    <section ref={sectionRef} aria-label={ariaLabel ?? title ?? "Testimonials"} className={`relative py-[var(--section-space)] text-foreground ${className}`}>
       <div className="mx-auto w-[var(--container)]">
-        <div className="flex flex-col items-start justify-between gap-5 lg:flex-row lg:items-end">
-          <div className="max-w-[40rem]">
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] lg:items-end lg:gap-12">
+          <div className="min-w-0">
             {label && (
-              <p className="font-mono text-[0.72rem] uppercase tracking-[0.18em] text-muted-foreground">
-                {label}
-              </p>
+              <motion.div {...rise(0)} className="inline-flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-1.5 text-foreground/85">
+                <Sparkle size={12} fill="currentColor" aria-hidden="true" />
+                <p className="whitespace-nowrap text-[length:var(--text-small)]">{label}</p>
+              </motion.div>
             )}
-            {title && (
-              <MutedAccentTitle
-                as="h2"
-                text={title}
-                muted={mutedTitle}
-                className="mt-4 text-[length:var(--text-h1)] font-normal leading-[1.03] tracking-[-0.02em]"
-              />
+            {title && <MutedAccentTitle as="h2" text={title} muted={mutedTitle} className="mt-5 max-w-[18ch] text-[length:var(--text-h1)]" />}
+          </div>
+          <div className="min-w-0">
+            {description && (
+              <motion.p {...rise(0.12)} className="text-balance text-[length:var(--text-body-lg)] leading-[1.55] text-muted-foreground">
+                {description}
+              </motion.p>
+            )}
+            {items.length > 1 && (
+              <motion.div {...rise(0.18)} className="mt-6 flex gap-2 lg:justify-end">
+                <button
+                  type="button"
+                  aria-label="Previous testimonial"
+                  disabled={!edges.prev}
+                  onClick={() => emblaApi?.scrollPrev()}
+                  className="grid size-11 place-items-center rounded-lg border border-border bg-card text-foreground transition-[opacity,background-color] duration-300 hover:bg-secondary disabled:pointer-events-none disabled:opacity-35"
+                >
+                  <ArrowLeft size={16} aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  aria-label="Next testimonial"
+                  disabled={!edges.next}
+                  onClick={() => emblaApi?.scrollNext()}
+                  className="grid size-11 place-items-center rounded-lg border border-border bg-card text-foreground transition-[opacity,background-color] duration-300 hover:bg-secondary disabled:pointer-events-none disabled:opacity-35"
+                >
+                  <ArrowRight size={16} aria-hidden="true" />
+                </button>
+              </motion.div>
             )}
           </div>
-          {description && (
-            <p className="max-w-[26rem] text-pretty text-[length:var(--text-body)] leading-[1.55] text-muted-foreground lg:text-right">
-              {description}
-            </p>
-          )}
         </div>
 
-        <div className="mx-auto mt-[clamp(2rem,4vw,3.25rem)] max-w-[60rem]">
-          <div className="relative overflow-hidden rounded-2xl border border-border bg-card p-6 sm:p-10 lg:p-12">
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -right-20 -top-20 size-72 rounded-full bg-[radial-gradient(circle,color-mix(in_srgb,var(--accent)_10%,transparent)_0%,transparent_70%)]"
-            />
-
-            <AnimatePresence mode="wait" initial={false}>
+        <div ref={emblaRef} className="mt-[clamp(2rem,4vw,3.5rem)] cursor-grab overflow-hidden active:cursor-grabbing">
+          <div className="flex touch-pan-y gap-[var(--gap)]">
+            {items.map((item, i) => (
               <motion.article
-                key={`${current.name}-${active}`}
-                initial={reduce ? false : { opacity: 0, y: direction * 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={reduce ? undefined : { opacity: 0, y: direction * -12 }}
-                transition={{ duration: Math.min(base, 0.42), ease }}
-                className="relative flex min-h-[19rem] flex-col justify-between gap-10 sm:min-h-[21rem]"
+                key={i}
+                initial={reduce ? false : "hide"}
+                whileInView="show"
+                viewport={{ once: true, amount: 0.4 }}
+                className="kit-card flex min-w-0 shrink-0 grow-0 basis-[88%] flex-col p-6 lg:basis-[60%] xl:basis-[40%]"
               >
-                <div className="flex items-center justify-between gap-4">
-                  <div className="flex items-center gap-3.5">
-                    <Media
-                      src={current.imageSrc}
-                      alt={current.imageAlt ?? current.name}
-                      loading="lazy"
-                      decoding="async"
-                      draggable={false}
-                      className="size-12 shrink-0 rounded-full border border-border object-cover sm:size-14"
-                    />
-                    <span
-                      aria-live="polite"
-                      className="font-mono text-[0.72rem] uppercase tracking-[0.16em] text-muted-foreground tabular-nums"
-                    >
-                      {String(active + 1).padStart(2, "0")} / {String(total).padStart(2, "0")}
-                    </span>
-                  </div>
-
-                  {current.caseStudyHref && (
-                    <a
-                      href={current.caseStudyHref}
-                      className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-border bg-background/80 px-3.5 py-1.5 font-mono text-[0.7rem] uppercase tracking-[0.12em] text-foreground/90 transition-colors duration-300 hover:border-foreground/30 hover:text-foreground"
-                    >
-                      {current.caseStudyLabel ?? "Read case study"}
-                      <ArrowUpRight size={13} aria-hidden="true" />
-                    </a>
-                  )}
+                <div className="overflow-hidden pb-[0.1em]">
+                  <motion.h3
+                    variants={{ hide: { y: "40%", opacity: 0 }, show: { y: "0%", opacity: 1 } }}
+                    transition={{ duration: kit.base, ease: kit.ease, delay: Math.min(i, 2) * 0.08 }}
+                    className="text-balance text-[length:var(--text-h3)] font-normal leading-snug tracking-[-0.02em] [overflow-wrap:anywhere]"
+                  >
+                    {item.quote}
+                  </motion.h3>
                 </div>
-
-                <blockquote className="max-w-[34ch] text-pretty font-serif text-[clamp(1.65rem,1.25rem+1.6vw,2.65rem)] font-normal leading-[1.2] tracking-[-0.015em] text-foreground">
-                  “{current.quote}”
-                </blockquote>
-
-                <div className="flex flex-col gap-6 border-t border-border/80 pt-6 sm:flex-row sm:items-center sm:justify-between">
-                  <div className="min-w-0">
-                    <p className="truncate text-[length:var(--text-body)] font-medium text-foreground">
-                      {current.name}
-                    </p>
-                    {current.role && (
-                      <p className="mt-0.5 truncate font-mono text-[0.72rem] uppercase tracking-[0.1em] text-muted-foreground">
-                        {current.role}
-                      </p>
+                <div className="mt-auto pt-10">
+                  <motion.div
+                    variants={{ hide: { scaleX: 0 }, show: { scaleX: 1 } }}
+                    transition={{ duration: kit.base, ease: kit.ease, delay: 0.15 + Math.min(i, 2) * 0.08 }}
+                    className="h-px origin-left bg-border"
+                  />
+                  <div className="mt-5 flex items-center gap-3">
+                    <Media src={item.imageSrc} alt={item.imageAlt ?? item.name} loading="lazy" decoding="async" draggable={false} className="size-12 shrink-0 rounded-lg object-cover saturate-[0.9]" />
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-[length:var(--text-body)] font-medium leading-[1.3]">{item.name}</p>
+                      {item.role && <p className="truncate text-[length:var(--text-small)] leading-[1.4] text-muted-foreground">{item.role}</p>}
+                    </div>
+                    {item.metric && (
+                      <motion.p
+                        variants={{ hide: { scale: 0.8, opacity: 0 }, show: { scale: 1, opacity: 1 } }}
+                        transition={{ duration: kit.fast, ease: kit.ease, delay: 0.35 + Math.min(i, 2) * 0.08 }}
+                        className="shrink-0 whitespace-nowrap rounded-full border border-border bg-secondary px-2.5 py-1 text-[length:var(--text-label)] tabular-nums text-foreground"
+                      >
+                        {item.metric}
+                      </motion.p>
                     )}
                   </div>
-
-                  {total > 1 && (
-                    <div className="flex items-center gap-4">
-                      <div
-                        role="progressbar"
-                        aria-label="Testimonial progress"
-                        aria-valuemin={1}
-                        aria-valuemax={total}
-                        aria-valuenow={active + 1}
-                        className="h-[2px] w-24 overflow-hidden rounded-full bg-foreground/15 sm:w-36"
-                      >
-                        <motion.div
-                          className="h-full origin-left bg-foreground"
-                          initial={false}
-                          animate={{ scaleX: progress / 100 }}
-                          transition={{ duration: reduce ? 0 : 0.4, ease }}
-                        />
-                      </div>
-
-                      <div className="flex items-center gap-2">
-                        <button
-                          type="button"
-                          aria-label="Previous testimonial"
-                          onClick={() => goTo(active - 1)}
-                          className="grid size-10 place-items-center rounded-full border border-border bg-background/80 text-foreground transition-colors duration-300 hover:border-foreground/30 hover:bg-secondary focus-visible:border-foreground/50 focus-visible:outline-none"
-                        >
-                          <ArrowLeft size={15} aria-hidden="true" />
-                        </button>
-                        <button
-                          type="button"
-                          aria-label="Next testimonial"
-                          onClick={() => goTo(active + 1)}
-                          className="grid size-10 place-items-center rounded-full border border-border bg-background/80 text-foreground transition-colors duration-300 hover:border-foreground/30 hover:bg-secondary focus-visible:border-foreground/50 focus-visible:outline-none"
-                        >
-                          <ArrowRight size={15} aria-hidden="true" />
-                        </button>
-                      </div>
-                    </div>
-                  )}
                 </div>
               </motion.article>
-            </AnimatePresence>
+            ))}
           </div>
         </div>
       </div>

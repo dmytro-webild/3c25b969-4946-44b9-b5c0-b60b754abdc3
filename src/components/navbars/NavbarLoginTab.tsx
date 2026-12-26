@@ -82,7 +82,7 @@ export default function NavbarLoginTab({
               ) : (
                 <>
                   {mark}
-                  <p className="font-mono text-[0.78rem] uppercase tracking-[0.12em] leading-none text-foreground">{brand}</p>
+                  <p className="text-[length:var(--text-h3)] font-medium leading-none tracking-[-0.03em]">{brand}</p>
                 </>
               )}
             </a>

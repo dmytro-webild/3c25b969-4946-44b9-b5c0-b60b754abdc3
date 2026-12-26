@@ -25,7 +25,6 @@ type ScreenWellHeroProps = {
   secondaryButton?: Action;
   length?: number;
   align?: "center" | "left";
-  scrollHint?: string;
   ariaLabel?: string;
   className?: string;
   titleClassName?: string;
@@ -130,7 +129,6 @@ const ScreenWellHero = ({
   secondaryButton,
   length = 3,
   align = "center",
-  scrollHint,
   ariaLabel,
   className,
   titleClassName,
@@ -140,7 +138,6 @@ const ScreenWellHero = ({
   const fadeRef = useRef<HTMLDivElement>(null);
   const copyRef = useRef<HTMLDivElement>(null);
   const actionsRef = useRef<HTMLDivElement>(null);
-  const scrollHintRef = useRef<HTMLDivElement>(null);
   const [webglReady] = useState(() => (typeof document === "undefined" ? true : canUseWebGL()));
 
   const normalizedScreens = useMemo(() => screens.map(normalizeScreen).filter((s) => Boolean(s.imageSrc)), [screens]);
@@ -390,9 +387,6 @@ ${waveGlsl}`)
           copyRef.current.style.opacity = alpha;
           if (actionsRef.current) actionsRef.current.style.pointerEvents = alphaNum > 0.15 ? "auto" : "none";
         }
-        if (scrollHintRef.current) {
-          scrollHintRef.current.style.opacity = (1 - range(p, 0.02, 0.22)).toFixed(3);
-        }
       }
 
       const activeP = reducedMotion ? 0 : p;
@@ -482,91 +476,72 @@ ${waveGlsl}`)
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-background to-transparent" />
         <div ref={fadeRef} className="pointer-events-none absolute inset-0 bg-background opacity-0" />
 
-        {(tag || title.trim() || description || primaryButton || secondaryButton) && (
+        <div
+          ref={copyRef}
+          className={cn(
+            "pointer-events-none absolute inset-0 flex flex-col justify-center will-change-transform",
+            align === "left" ? "items-start text-left" : "items-center px-[var(--gutter)] text-center"
+          )}
+        >
           <div
-            ref={copyRef}
             className={cn(
-              "pointer-events-none absolute inset-0 flex flex-col justify-center will-change-transform",
-              align === "left" ? "items-start text-left" : "items-center px-[var(--gutter)] text-center"
+              "mx-auto flex flex-col gap-5",
+              align === "left" ? "w-[var(--container)] items-start" : "w-full max-w-[54rem] items-center"
             )}
           >
-            <div
+            {tag && (
+              <div className="inline-flex items-center gap-2 rounded-lg border border-border bg-card/85 px-3 py-1.5 text-foreground/85 backdrop-blur-sm">
+                <Sparkle aria-hidden="true" size={12} fill="currentColor" />
+                <p className="text-[length:var(--text-small)] leading-none">{tag}</p>
+              </div>
+            )}
+
+            <h1
               className={cn(
-                "mx-auto flex flex-col gap-5",
-                align === "left" ? "w-[var(--container)] items-start" : "w-full max-w-[54rem] items-center"
+                "max-w-[16ch] text-balance text-[clamp(1.85rem,1.2rem+3.4vw,4.5rem)] leading-[var(--heading-leading)] tracking-[var(--heading-tracking)] text-foreground [font-family:var(--font-heading)] [font-weight:var(--heading-weight)] [filter:drop-shadow(0_10px_40px_color-mix(in_srgb,var(--background)_85%,transparent))]",
+                titleClassName
               )}
             >
-              {tag && (
-                <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card/85 px-3 py-1.5 text-foreground/85 backdrop-blur-sm">
-                  <Sparkle aria-hidden="true" size={12} fill="currentColor" />
-                  <p className="font-mono text-[length:var(--text-label)] uppercase tracking-[0.14em] leading-none">{tag}</p>
-                </div>
+              {"before" in titleParts ? (
+                <>
+                  {titleParts.before && `${titleParts.before} `}
+                  <span className="text-muted-foreground">{titleParts.muted}</span>
+                  {titleParts.after && ` ${titleParts.after}`}
+                </>
+              ) : (
+                <>
+                  {titleParts.main}
+                  {titleParts.trailingMuted && (
+                    <span className="block text-[0.72em] leading-[1.18] text-muted-foreground mt-2">
+                      {titleParts.trailingMuted}
+                    </span>
+                  )}
+                </>
               )}
+            </h1>
 
-              {title.trim() && (
-                <h1
-                  className={cn(
-                    "max-w-[16ch] text-balance text-[clamp(1.85rem,1.2rem+3.4vw,4.5rem)] leading-[var(--heading-leading)] tracking-[var(--heading-tracking)] text-foreground [font-family:var(--font-heading)] [font-weight:var(--heading-weight)] [filter:drop-shadow(0_10px_40px_color-mix(in_srgb,var(--background)_85%,transparent))]",
-                    titleClassName
-                  )}
-                >
-                  {"before" in titleParts ? (
-                    <>
-                      {titleParts.before && `${titleParts.before} `}
-                      <span className="text-muted-foreground">{titleParts.muted}</span>
-                      {titleParts.after && ` ${titleParts.after}`}
-                    </>
-                  ) : (
-                    <>
-                      {titleParts.main}
-                      {titleParts.trailingMuted && (
-                        <span className="block text-[0.72em] leading-[1.18] text-muted-foreground mt-2">
-                          {titleParts.trailingMuted}
-                        </span>
-                      )}
-                    </>
-                  )}
-                </h1>
-              )}
+            {description && (
+              <p className="max-w-[36rem] text-balance text-[length:var(--text-body-lg)] leading-[1.55] text-foreground/80 [filter:drop-shadow(0_6px_24px_color-mix(in_srgb,var(--background)_90%,transparent))]">
+                {description}
+              </p>
+            )}
 
-              {description && (
-                <p className="max-w-[36rem] text-balance text-[length:var(--text-body-lg)] leading-[1.55] text-foreground/80 [filter:drop-shadow(0_6px_24px_color-mix(in_srgb,var(--background)_90%,transparent))]">
-                  {description}
-                </p>
-              )}
-
-              {(primaryButton || secondaryButton) && (
-                <div ref={actionsRef} className="pointer-events-auto mt-2 flex flex-wrap justify-center gap-3">
-                  {primaryButton && (
-                    <a href={primaryButton.href} className="btn-primary">
-                      <p>{primaryButton.text}</p>
-                    </a>
-                  )}
-                  {secondaryButton && (
-                    <a href={secondaryButton.href} className="btn-secondary bg-card/85 backdrop-blur-sm">
-                      <p>{secondaryButton.text}</p>
-                    </a>
-                  )}
-                </div>
-              )}
-            </div>
+            {(primaryButton || secondaryButton) && (
+              <div ref={actionsRef} className="pointer-events-auto mt-2 flex flex-wrap justify-center gap-3">
+                {primaryButton && (
+                  <a href={primaryButton.href} className="btn-primary">
+                    <p>{primaryButton.text}</p>
+                  </a>
+                )}
+                {secondaryButton && (
+                  <a href={secondaryButton.href} className="btn-secondary bg-card/85 backdrop-blur-sm">
+                    <p>{secondaryButton.text}</p>
+                  </a>
+                )}
+              </div>
+            )}
           </div>
-        )}
-
-        {scrollHint && (
-          <div
-            ref={scrollHintRef}
-            className="pointer-events-none absolute inset-x-0 bottom-7 z-10 flex flex-col items-center gap-2.5 px-4 text-center"
-          >
-            <span className="font-mono text-[0.72rem] lowercase tracking-[0.18em] text-foreground/90 [filter:drop-shadow(0_2px_12px_color-mix(in_srgb,var(--background)_95%,transparent))]">
-              {scrollHint}
-            </span>
-            <span
-              aria-hidden="true"
-              className="h-6 w-px bg-gradient-to-b from-foreground/70 to-transparent"
-            />
-          </div>
-        )}
+        </div>
       </div>
     </section>
   );

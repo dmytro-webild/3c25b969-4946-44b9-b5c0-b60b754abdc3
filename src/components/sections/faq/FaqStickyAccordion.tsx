@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { ArrowRight, Plus } from "lucide-react";
+import { ArrowRight, Plus, Sparkle } from "lucide-react";
 import { useKitMotion } from "@/components/kit/kitMotion";
 import MutedAccentTitle from "@/components/kit/MutedAccentTitle";
 import FluidPanel from "@/components/kit/FluidPanel";
@@ -60,11 +60,12 @@ const FaqStickyAccordion = ({
       <div className="mx-auto grid w-[var(--container)] gap-[clamp(2rem,4vw,3.5rem)] lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-start lg:gap-12">
         <div className="min-w-0 lg:sticky lg:top-28">
           {label && (
-            <motion.p {...rise(0)} className="font-mono text-[0.72rem] uppercase tracking-[0.18em] text-muted-foreground">
-              {label}
-            </motion.p>
+            <motion.div {...rise(0)} className="inline-flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-1.5 text-foreground/85">
+              <Sparkle size={12} fill="currentColor" aria-hidden="true" />
+              <p className="whitespace-nowrap text-[length:var(--text-small)]">{label}</p>
+            </motion.div>
           )}
-          {title && <MutedAccentTitle as="h2" text={title} muted={mutedTitle} className="mt-4 max-w-[18ch] text-[length:var(--text-h1)] font-normal leading-[1.03] tracking-[-0.02em]" />}
+          {title && <MutedAccentTitle as="h2" text={title} muted={mutedTitle} className="mt-5 max-w-[18ch] text-[length:var(--text-h1)]" />}
           {description && (
             <motion.p {...rise(0.12)} className="mt-6 max-w-[28rem] text-balance text-[length:var(--text-body-lg)] leading-[1.55] text-muted-foreground">
               {description}
@@ -126,7 +127,7 @@ const FaqStickyAccordion = ({
                   onClick={() => setOpen(isOpen ? -1 : i)}
                   className="flex w-full items-start gap-4 py-5 text-left"
                 >
-                  <p aria-hidden="true" className="w-7 shrink-0 pt-[0.2em] font-mono text-[0.75rem] tracking-[0.12em] tabular-nums text-muted-foreground">{String(i + 1).padStart(2, "0")}</p>
+                  <p aria-hidden="true" className="w-6 shrink-0 pt-[0.15em] text-[length:var(--text-small)] tabular-nums text-muted-foreground">{String(i + 1).padStart(2, "0")}</p>
                   <p className="min-w-0 flex-1 text-balance text-[length:var(--text-body-lg)] font-medium leading-[1.4] [overflow-wrap:anywhere]">{item.question}</p>
                   <motion.div
                     aria-hidden="true"
