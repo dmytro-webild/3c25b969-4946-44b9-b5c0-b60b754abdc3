@@ -1,8 +1,43 @@
-import { Outlet } from "react-router-dom";
+import { useEffect } from "react";
+import { Outlet, useLocation } from "react-router-dom";
+import { useLenis } from "lenis/react";
 import NavbarLoginTab from "@/components/navbars/NavbarLoginTab";
 import FooterSubscribeWordmark from "@/components/sections/footer/FooterSubscribeWordmark";
 
 export default function Layout() {
+  const { pathname, hash } = useLocation();
+  const lenis = useLenis();
+
+  useEffect(() => {
+    if (!hash) {
+      if (lenis) lenis.scrollTo(0, { immediate: true });
+      else window.scrollTo({ top: 0, behavior: "auto" });
+      return;
+    }
+
+    const id = hash.slice(1);
+    let attempts = 0;
+    let timer: number | undefined;
+
+    const tryScroll = () => {
+      const target = document.getElementById(id);
+      if (target) {
+        if (lenis) lenis.scrollTo(target, { immediate: false });
+        else target.scrollIntoView({ behavior: "smooth" });
+        return;
+      }
+      if (attempts < 12) {
+        attempts += 1;
+        timer = window.setTimeout(tryScroll, 80);
+      }
+    };
+
+    timer = window.setTimeout(tryScroll, 20);
+    return () => {
+      if (timer !== undefined) window.clearTimeout(timer);
+    };
+  }, [pathname, hash, lenis]);
+
   return (
     <div className="relative isolate min-h-svh flex flex-col bg-background text-foreground" data-button="default" data-card="filled" data-pattern="none">
       <header data-webild-section="Header">
@@ -11,32 +46,40 @@ export default function Layout() {
           navItems={[
             {
               name: "NFC Services",
-              href: "#web-services"
+              href: "/#web-services"
             },
             {
               name: "Comparison",
-              href: "#integrations"
+              href: "/#integrations"
             },
             {
               name: "Showcase",
-              href: "#showcase"
+              href: "/#showcase"
             },
             {
               name: "Pricing",
-              href: "#pricing"
+              href: "/#pricing"
             },
             {
               name: "FAQ",
-              href: "#faq"
+              href: "/#faq"
+            },
+            {
+              name: "Support Policy",
+              href: "/support-policy"
+            },
+            {
+              name: "Legal Notices",
+              href: "/legal-notices"
             }
           ]}
           primaryButton={{
             text: "Send Inquiry",
-            href: "#contact"
+            href: "/#contact"
           }}
           secondaryButton={{
             text: "View Cards",
-            href: "#pricing"
+            href: "/#pricing"
           }}
         />
       </header>
@@ -57,19 +100,19 @@ export default function Layout() {
               links: [
                 {
                   text: "Google Review NFC Card",
-                  href: "#pricing"
+                  href: "/#pricing"
                 },
                 {
                   text: "Google + Social NFC Card",
-                  href: "#pricing"
+                  href: "/#pricing"
                 },
                 {
                   text: "Full Stack NFC Solution",
-                  href: "#pricing"
+                  href: "/#pricing"
                 },
                 {
                   text: "Card Pricing",
-                  href: "#pricing"
+                  href: "/#pricing"
                 }
               ]
             },
@@ -78,19 +121,19 @@ export default function Layout() {
               links: [
                 {
                   text: "NFC Networking",
-                  href: "#web-services"
+                  href: "/#web-services"
                 },
                 {
                   text: "Web Development",
-                  href: "#web-services"
+                  href: "/#web-services"
                 },
                 {
                   text: "Digital Menus",
-                  href: "#web-services"
+                  href: "/#web-services"
                 },
                 {
                   text: "Stock Management Systems",
-                  href: "#web-services"
+                  href: "/#web-services"
                 }
               ]
             },
@@ -99,15 +142,15 @@ export default function Layout() {
               links: [
                 {
                   text: "About BST",
-                  href: "#hero"
+                  href: "/#hero"
                 },
                 {
                   text: "Why Smart NFC",
-                  href: "#integrations"
+                  href: "/#integrations"
                 },
                 {
                   text: "Contact Us",
-                  href: "#contact"
+                  href: "/#contact"
                 }
               ]
             },
@@ -116,19 +159,19 @@ export default function Layout() {
               links: [
                 {
                   text: "FAQ",
-                  href: "#faq"
+                  href: "/#faq"
                 },
                 {
                   text: "Email Support",
-                  href: "#contact"
+                  href: "/#contact"
                 },
                 {
-                  text: "Privacy Policy",
-                  href: "#"
+                  text: "Support Policy",
+                  href: "/support-policy"
                 },
                 {
-                  text: "Terms of Service",
-                  href: "#"
+                  text: "Legal Notices",
+                  href: "/legal-notices"
                 }
               ]
             }

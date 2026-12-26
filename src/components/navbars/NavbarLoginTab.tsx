@@ -1,12 +1,16 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import { AnimatePresence, animate, motion, useMotionValue, useMotionValueEvent, useReducedMotion, useScroll } from "motion/react";
 import { useKitMotion } from "@/components/kit/kitMotion";
 import useMenuDialog from "@/components/kit/useMenuDialog";
 
 type NavItem = { name: string; href: string };
 type Button = { text: string; href: string };
+
+const isInternalRoute = (href: string) => href.startsWith("/");
+const MotionLink = motion.create(Link);
 
 type NavbarLoginTabProps = {
   brand?: string;
@@ -76,7 +80,7 @@ export default function NavbarLoginTab({
             transition={{ duration: base, ease, delay: 0.15 }}
             className="mx-auto flex h-[4.5rem] w-[var(--container)] items-center gap-[clamp(1rem,2.4vw,2.25rem)]"
           >
-            <a href="#" aria-label={brand} className="flex shrink-0 items-center gap-2 text-foreground">
+            <Link to="/" aria-label={brand} className="flex shrink-0 items-center gap-2 text-foreground">
               {logoSrc ? (
                 <img src={logoSrc} alt={brand} loading="eager" decoding="async" className="h-[2rem] w-auto max-w-[10rem] object-contain" />
               ) : (
@@ -85,17 +89,29 @@ export default function NavbarLoginTab({
                   <p className="text-[length:var(--text-h3)] font-medium leading-none tracking-[-0.03em]">{brand}</p>
                 </>
               )}
-            </a>
+            </Link>
             <div className="ml-auto flex shrink-0 items-center gap-2">
               {secondaryButton && (
-                <a href={secondaryButton.href} className="btn-secondary hidden lg:inline-flex">
-                  <p>{secondaryButton.text}</p>
-                </a>
+                isInternalRoute(secondaryButton.href) ? (
+                  <Link to={secondaryButton.href} className="btn-secondary hidden lg:inline-flex">
+                    <p>{secondaryButton.text}</p>
+                  </Link>
+                ) : (
+                  <a href={secondaryButton.href} className="btn-secondary hidden lg:inline-flex">
+                    <p>{secondaryButton.text}</p>
+                  </a>
+                )
               )}
               {primaryButton && (
-                <a href={primaryButton.href} className="btn-primary hidden lg:inline-flex">
-                  <p>{primaryButton.text}</p>
-                </a>
+                isInternalRoute(primaryButton.href) ? (
+                  <Link to={primaryButton.href} className="btn-primary hidden lg:inline-flex">
+                    <p>{primaryButton.text}</p>
+                  </Link>
+                ) : (
+                  <a href={primaryButton.href} className="btn-primary hidden lg:inline-flex">
+                    <p>{primaryButton.text}</p>
+                  </a>
+                )
               )}
               <button
                 type="button"
@@ -129,16 +145,29 @@ export default function NavbarLoginTab({
             <ul className="flex flex-col">
               {navItems.map((item, i) => (
                 <li key={`${i}-${item.href}`} className="overflow-hidden pb-[0.15em] -mb-[0.15em]">
-                  <motion.a
-                    href={item.href}
-                    onClick={() => setOpen(false)}
-                    initial={reduce ? false : { y: "110%" }}
-                    animate={{ y: "0%" }}
-                    transition={{ duration: base, ease, delay: 0.15 + i * 0.05 }}
-                    className="block py-2 text-[length:var(--text-h2)] font-medium leading-[1.15] tracking-[-0.03em] text-foreground [overflow-wrap:anywhere]"
-                  >
-                    {item.name}
-                  </motion.a>
+                  {isInternalRoute(item.href) ? (
+                    <MotionLink
+                      to={item.href}
+                      onClick={() => setOpen(false)}
+                      initial={reduce ? false : { y: "110%" }}
+                      animate={{ y: "0%" }}
+                      transition={{ duration: base, ease, delay: 0.15 + i * 0.05 }}
+                      className="block py-2 text-[length:var(--text-h2)] font-medium leading-[1.15] tracking-[-0.03em] text-foreground [overflow-wrap:anywhere]"
+                    >
+                      {item.name}
+                    </MotionLink>
+                  ) : (
+                    <motion.a
+                      href={item.href}
+                      onClick={() => setOpen(false)}
+                      initial={reduce ? false : { y: "110%" }}
+                      animate={{ y: "0%" }}
+                      transition={{ duration: base, ease, delay: 0.15 + i * 0.05 }}
+                      className="block py-2 text-[length:var(--text-h2)] font-medium leading-[1.15] tracking-[-0.03em] text-foreground [overflow-wrap:anywhere]"
+                    >
+                      {item.name}
+                    </motion.a>
+                  )}
                 </li>
               ))}
             </ul>
@@ -150,14 +179,26 @@ export default function NavbarLoginTab({
                 className="mt-8 grid gap-2"
               >
                 {primaryButton && (
-                  <a href={primaryButton.href} onClick={() => setOpen(false)} className="btn-primary w-full">
-                    <p>{primaryButton.text}</p>
-                  </a>
+                  isInternalRoute(primaryButton.href) ? (
+                    <Link to={primaryButton.href} onClick={() => setOpen(false)} className="btn-primary w-full">
+                      <p>{primaryButton.text}</p>
+                    </Link>
+                  ) : (
+                    <a href={primaryButton.href} onClick={() => setOpen(false)} className="btn-primary w-full">
+                      <p>{primaryButton.text}</p>
+                    </a>
+                  )
                 )}
                 {secondaryButton && (
-                  <a href={secondaryButton.href} onClick={() => setOpen(false)} className="btn-secondary w-full">
-                    <p>{secondaryButton.text}</p>
-                  </a>
+                  isInternalRoute(secondaryButton.href) ? (
+                    <Link to={secondaryButton.href} onClick={() => setOpen(false)} className="btn-secondary w-full">
+                      <p>{secondaryButton.text}</p>
+                    </Link>
+                  ) : (
+                    <a href={secondaryButton.href} onClick={() => setOpen(false)} className="btn-secondary w-full">
+                      <p>{secondaryButton.text}</p>
+                    </a>
+                  )
                 )}
               </motion.div>
             )}

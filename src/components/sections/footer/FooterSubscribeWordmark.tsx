@@ -1,10 +1,13 @@
 import { useRef } from "react";
+import { Link } from "react-router-dom";
 import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
 import { useKitMotion } from "@/components/kit/kitMotion";
 import { useSiteForm } from "@/components/kit/submitForm";
 
-type Link = { text: string; href: string };
-type Column = { title: string; links: Link[] };
+type NavLink = { text: string; href: string };
+type Column = { title: string; links: NavLink[] };
+
+const isInternalRoute = (href: string) => href.startsWith("/");
 
 type FooterSubscribeWordmarkProps = {
   brand?: string;
@@ -15,7 +18,7 @@ type FooterSubscribeWordmarkProps = {
   sendingText?: string;
   errorText?: string;
   columns?: Column[];
-  socials?: Link[];
+  socials?: NavLink[];
   copyright?: string;
   className?: string;
 };
@@ -63,7 +66,7 @@ export default function FooterSubscribeWordmark({
       <div className="mx-auto w-[var(--container)]">
         <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] lg:gap-16">
           <motion.div {...rise(0)} className="max-w-[26rem]">
-            <a href="#" aria-label={brand} className="flex items-center gap-3 text-foreground">
+            <Link to="/" aria-label={brand} className="flex items-center gap-3 text-foreground">
               {logoSrc ? (
                 <img src={logoSrc} alt={brand} loading="lazy" decoding="async" className="h-[2.5rem] w-auto max-w-[14rem] object-contain" />
               ) : (
@@ -80,7 +83,7 @@ export default function FooterSubscribeWordmark({
                   <p className="text-[length:var(--text-h3)] font-medium leading-none tracking-[-0.03em]">{brand}</p>
                 </>
               )}
-            </a>
+            </Link>
             {description && <p className="mt-5 text-balance text-[length:var(--text-body)] leading-[1.55] text-muted-foreground">{description}</p>}
             <form onSubmit={form.onSubmit} className="mt-6 flex h-11 w-full max-w-[22rem] overflow-hidden rounded-lg border border-border bg-card">
               {form.honeypot}
@@ -105,9 +108,15 @@ export default function FooterSubscribeWordmark({
                 <ul className="mt-4 flex flex-col gap-3">
                   {column.links.map((link, j) => (
                     <li key={`${link.text}-${j}`}>
-                      <a href={link.href} className="text-[length:var(--text-body)] text-foreground/90 transition-colors hover:text-foreground">
-                        {link.text}
-                      </a>
+                      {isInternalRoute(link.href) ? (
+                        <Link to={link.href} className="text-[length:var(--text-body)] text-foreground/90 transition-colors hover:text-foreground">
+                          {link.text}
+                        </Link>
+                      ) : (
+                        <a href={link.href} className="text-[length:var(--text-body)] text-foreground/90 transition-colors hover:text-foreground">
+                          {link.text}
+                        </a>
+                      )}
                     </li>
                   ))}
                 </ul>
