@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import * as THREE from "three";
-import { ArrowRight, Sparkle } from "lucide-react";
+import { Sparkle } from "lucide-react";
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 import { createRenderer, releaseRenderer } from "@/components/kit/webgl";
@@ -11,6 +11,7 @@ import { frameBudget } from "@/components/kit/frameBudget";
 import { BEAD_FRAGMENT, BEAD_VERTEX, BeadCloud, StirField } from "@/components/kit/beadCloud";
 import MutedAccentTitle from "@/components/kit/MutedAccentTitle";
 import { useKitMotion } from "@/components/kit/kitMotion";
+import RevealCircleButton from "@/components/showcase/RevealCircleButton";
 
 const cn = (...inputs: ClassValue[]) => twMerge(clsx(inputs));
 
@@ -484,15 +485,18 @@ const ParticleBento = ({
                 {(primaryButton || secondaryButton) && (
                   <motion.div {...rise(0.18)} className="mt-6 flex flex-wrap gap-3">
                     {primaryButton && (
-                      <a href={primaryButton.href} className="btn-primary">
-                        {primaryButton.text}
-                        <ArrowRight size={14} aria-hidden="true" />
-                      </a>
+                      <RevealCircleButton
+                        href={primaryButton.href}
+                        text={primaryButton.text}
+                        variant="primary"
+                      />
                     )}
                     {secondaryButton && (
-                      <a href={secondaryButton.href} className="btn-secondary">
-                        {secondaryButton.text}
-                      </a>
+                      <RevealCircleButton
+                        href={secondaryButton.href}
+                        text={secondaryButton.text}
+                        variant="secondary"
+                      />
                     )}
                   </motion.div>
                 )}

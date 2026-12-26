@@ -1,8 +1,9 @@
 import { motion, useReducedMotion } from "motion/react";
-import { ArrowRight, Check, Sparkle } from "lucide-react";
+import { Check, Sparkle } from "lucide-react";
 import FluidPanel from "@/components/kit/FluidPanel";
 import MutedAccentTitle from "@/components/kit/MutedAccentTitle";
 import { useKitMotion } from "@/components/kit/kitMotion";
+import RevealCircleButton from "@/components/showcase/RevealCircleButton";
 
 type Plan = {
   name: string;
@@ -100,10 +101,11 @@ export default function PricingFluidPlans({
               )}
               {button && (
                 <motion.div {...rise(0.18)} className="mt-6">
-                  <a href={button.href} className="btn-primary">
-                    {button.text}
-                    <ArrowRight size={14} aria-hidden="true" />
-                  </a>
+                  <RevealCircleButton
+                    href={button.href}
+                    text={button.text}
+                    variant="primary"
+                  />
                 </motion.div>
               )}
             </div>
@@ -186,9 +188,12 @@ export default function PricingFluidPlans({
                   </ul>
                 )}
                 {plan.button && (
-                  <a href={plan.button.href} className="btn-primary mt-auto w-full">
-                    {plan.button.text}
-                  </a>
+                  <RevealCircleButton
+                    href={plan.button.href}
+                    text={plan.button.text}
+                    variant="primary"
+                    className="mt-auto w-full"
+                  />
                 )}
               </div>
             </motion.li>

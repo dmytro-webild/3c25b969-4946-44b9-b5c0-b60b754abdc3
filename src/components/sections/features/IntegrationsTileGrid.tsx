@@ -1,7 +1,6 @@
 import { motion, useReducedMotion } from "motion/react";
 import {
   ArrowLeftRight,
-  ArrowRight,
   BarChart3,
   BookOpen,
   Calendar,
@@ -26,6 +25,7 @@ import {
 } from "lucide-react";
 import MutedAccentTitle from "@/components/kit/MutedAccentTitle";
 import { useKitMotion } from "@/components/kit/kitMotion";
+import RevealCircleButton from "@/components/showcase/RevealCircleButton";
 
 type Integration = { name: string; category?: string; icon?: string };
 
@@ -117,10 +117,11 @@ export default function IntegrationsTileGrid({
               )}
               {button && (
                 <motion.div {...rise(0.18)} className="mt-6">
-                  <a href={button.href} className="btn-primary">
-                    {button.text}
-                    <ArrowRight size={14} aria-hidden="true" />
-                  </a>
+                  <RevealCircleButton
+                    href={button.href}
+                    text={button.text}
+                    variant="primary"
+                  />
                 </motion.div>
               )}
             </div>

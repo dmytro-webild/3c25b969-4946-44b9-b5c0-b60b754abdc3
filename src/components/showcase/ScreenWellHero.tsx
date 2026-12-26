@@ -9,6 +9,7 @@ import { createRenderer, canUseWebGL, releaseRenderer } from "@/components/kit/w
 import { FilmWaves, waveGlsl } from "@/components/kit/filmWaves";
 import { frameBudget } from "@/components/kit/frameBudget";
 import Media from "@/components/kit/Media";
+import RevealCircleButton from "@/components/showcase/RevealCircleButton";
 
 const cn = (...inputs: ClassValue[]) => twMerge(clsx(inputs));
 
@@ -544,14 +545,18 @@ ${waveGlsl}`)
               {(primaryButton || secondaryButton) && (
                 <div ref={actionsRef} className="pointer-events-auto mt-2 flex flex-wrap justify-center gap-3">
                   {primaryButton && (
-                    <a href={primaryButton.href} className="btn-primary">
-                      <p>{primaryButton.text}</p>
-                    </a>
+                    <RevealCircleButton
+                      href={primaryButton.href}
+                      text={primaryButton.text}
+                      variant="primary"
+                    />
                   )}
                   {secondaryButton && (
-                    <a href={secondaryButton.href} className="btn-secondary bg-card/85 backdrop-blur-sm">
-                      <p>{secondaryButton.text}</p>
-                    </a>
+                    <RevealCircleButton
+                      href={secondaryButton.href}
+                      text={secondaryButton.text}
+                      variant="secondary"
+                    />
                   )}
                 </div>
               )}

@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, animate, motion, useInView, useReducedMotion } from "motion/react";
 import {
-  ArrowRight,
   BarChart3,
   Briefcase,
   Building2,
@@ -22,6 +21,7 @@ import {
 import FluidPanel from "@/components/kit/FluidPanel";
 import MutedAccentTitle from "@/components/kit/MutedAccentTitle";
 import { useKitMotion } from "@/components/kit/kitMotion";
+import RevealCircleButton from "@/components/showcase/RevealCircleButton";
 
 type Tone = "done" | "pending" | "alert";
 
@@ -431,10 +431,11 @@ export default function FeaturesFluidUseCases({
               )}
               {button && (
                 <motion.div {...rise(0.18)} className="mt-6">
-                  <a href={button.href} className="btn-primary">
-                    {button.text}
-                    <ArrowRight size={14} aria-hidden="true" />
-                  </a>
+                  <RevealCircleButton
+                    href={button.href}
+                    text={button.text}
+                    variant="primary"
+                  />
                 </motion.div>
               )}
             </div>
