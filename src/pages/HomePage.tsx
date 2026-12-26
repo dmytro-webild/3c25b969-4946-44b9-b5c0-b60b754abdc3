@@ -1,5 +1,6 @@
 import ScreenWellHero from "@/components/showcase/ScreenWellHero";
 import FeaturesFluidUseCases from "@/components/sections/features/FeaturesFluidUseCases";
+import ParticleBento from "@/components/showcase/ParticleBento";
 import IntegrationsTileGrid from "@/components/sections/features/IntegrationsTileGrid";
 import LiquidGlassCarousel from "@/components/library/osmo/sliders/LiquidGlassCarousel";
 import PricingFluidPlans from "@/components/sections/pricing/PricingFluidPlans";
@@ -214,6 +215,55 @@ export default function HomePage() {
         />
       </div>
 
+      <div id="web-services" data-webild-section="ParticleBento" data-webild-section-id="ParticleBento-1" data-section="web-services">
+        <ParticleBento
+          label="Web Services"
+          title="Web Development & Services Plan"
+          mutedTitle="& Services Plan"
+          description="High-performance custom business websites, digital menus, and stock management systems built so you can edit content yourself."
+          primaryButton={{
+            text: "Send Inquiry",
+            href: "#contact"
+          }}
+          secondaryButton={{
+            text: "View Pricing",
+            href: "#pricing"
+          }}
+          items={[
+            {
+              title: "Custom Business Websites",
+              description: "Fast, sleek web development deployed in under 48 hours and built to convert leads.",
+              tags: ["< 48h deploy", "High-performance code", "Self-editable"],
+              shape: "screen"
+            },
+            {
+              title: "Web Performance",
+              description: "Custom website builds engineered for speed and responsive modern screens.",
+              tags: ["98% retention", "Fast build"],
+              shape: "code"
+            },
+            {
+              title: "Digital Menus",
+              description: "Smart NFC cards connected directly to live digital menu systems.",
+              tags: ["Live updates", "Full stack"],
+              shape: "menu"
+            },
+            {
+              title: "Stock Management",
+              description: "Integrated stock management services tailored for growing businesses.",
+              tags: ["Live analytics", "Management"],
+              shape: "chart"
+            },
+            {
+              title: "Self-Editable Builds",
+              description: "Update your website content effortlessly anytime directly via web browser.",
+              tags: ["Zero app", "Anytime edits"],
+              shape: "globe"
+            }
+          ]}
+        />
+      </div>
+
       <div id="integrations" data-webild-section="IntegrationsTileGrid" data-webild-section-id="IntegrationsTileGrid-1" data-section="integrations">
         <IntegrationsTileGrid
           label="Modern Edge"
@@ -322,7 +372,7 @@ export default function HomePage() {
               title: "Web Performance",
               subtitle: "Custom business websites deployed in under 48 hours",
               alt: "Computer screen showing analytics graphs in a dark studio",
-              href: "#services"
+              href: "#web-services"
             },
             {
               image: "https://img.b2bpic.net/free-photo/high-angle-smartphone-tickets-table_23-2149340919.jpg",
@@ -336,7 +386,7 @@ export default function HomePage() {
               title: "Self-Editable Builds",
               subtitle: "Update your website content effortlessly anytime after launch",
               alt: "Designer editing digital content on a computer screen",
-              href: "#services"
+              href: "#web-services"
             },
             {
               image: "https://img.b2bpic.net/free-photo/employee-working-marketing-setting_23-2151871193.jpg",

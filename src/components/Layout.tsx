@@ -11,7 +11,7 @@ export default function Layout() {
           navItems={[
             {
               name: "NFC Services",
-              href: "#services"
+              href: "#web-services"
             },
             {
               name: "Comparison",
@@ -78,19 +78,19 @@ export default function Layout() {
               links: [
                 {
                   text: "NFC Networking",
-                  href: "#services"
+                  href: "#web-services"
                 },
                 {
                   text: "Web Development",
-                  href: "#services"
+                  href: "#web-services"
                 },
                 {
                   text: "Digital Menus",
-                  href: "#services"
+                  href: "#web-services"
                 },
                 {
                   text: "Stock Management Systems",
-                  href: "#services"
+                  href: "#web-services"
                 }
               ]
             },
