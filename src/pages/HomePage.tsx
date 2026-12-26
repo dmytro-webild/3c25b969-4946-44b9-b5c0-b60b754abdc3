@@ -3,6 +3,7 @@ import FeaturesFluidUseCases from "@/components/sections/features/FeaturesFluidU
 import IntegrationsTileGrid from "@/components/sections/features/IntegrationsTileGrid";
 import LiquidGlassCarousel from "@/components/library/osmo/sliders/LiquidGlassCarousel";
 import PricingFluidPlans from "@/components/sections/pricing/PricingFluidPlans";
+import TestimonialGlassSlider from "@/components/sections/testimonial/TestimonialGlassSlider";
 import FaqStickyAccordion from "@/components/sections/faq/FaqStickyAccordion";
 import ContactFluidForm from "@/components/sections/contact/ContactFluidForm";
 
@@ -11,7 +12,9 @@ export default function HomePage() {
     <>
       <div id="hero" data-webild-section="ScreenWellHero" data-webild-section-id="ScreenWellHero-1" data-section="hero">
         <ScreenWellHero
-          title="                     Upgrade Your Business Identity"
+          title=""
+          scrollHint="scroll to dive in"
+          ariaLabel="BST Smart NFC and Web Solutions"
           align="left"
           screens={[
             {
@@ -56,7 +59,7 @@ export default function HomePage() {
           variant="metrics"
           title="Where Tech Meets Networking"
           mutedTitle="Networking"
-          description="Upgrade your business identity with smart NFC cards and high-performance web development solutions designed for instant connection."
+          description="Smart NFC cards and fast, editable web builds designed for instant connection."
           items={[
             {
               title: "NFC Smart Cards",
@@ -67,6 +70,8 @@ export default function HomePage() {
                 "Only Google review card at 99 ruppe",
                 "Google WhatsApp Instagram card at 210"
               ],
+              tags: ["NFC Hardware", "Zero App", "Google Review Card", "Social Trio Card"],
+              href: "#pricing",
               panel: {
                 variant: "status",
                 icon: "grid",
@@ -102,6 +107,8 @@ export default function HomePage() {
                 "Deployment in under 48 hours",
                 "High-performance code"
               ],
+              tags: ["Custom Web", "Self-Editable", "< 48h Launch"],
+              href: "#contact",
               panel: {
                 variant: "metrics",
                 icon: "building",
@@ -140,6 +147,8 @@ export default function HomePage() {
                 "Stock management service",
                 "Instant customer updates"
               ],
+              tags: ["Digital Menu", "Stock Control", "Live Updates"],
+              href: "#pricing",
               panel: {
                 variant: "timeline",
                 icon: "tasks",
@@ -179,6 +188,8 @@ export default function HomePage() {
                 "450k+ connects processed",
                 "Sleek futuristic design"
               ],
+              tags: ["15k+ Cards", "450k+ Connects", "Lead Capture"],
+              href: "#contact",
               panel: {
                 variant: "metrics",
                 icon: "rocket",
@@ -298,51 +309,72 @@ export default function HomePage() {
             {
               image: "https://img.b2bpic.net/free-photo/closeup-credit-card-smartphone-woman-s-hands_273609-15495.jpg",
               title: "Single-Tap NFC",
+              category: "Hardware",
+              year: "2026",
               subtitle: "Share contacts and profiles instantly with no app download",
               alt: "Close-up of a smart card tapped against a smartphone",
-              href: "#pricing"
+              href: "#pricing",
+              ctaLabel: "View project"
             },
             {
               image: "https://img.b2bpic.net/free-photo/top-view-empty-business-card_23-2148498257.jpg",
               title: "Google Review Card",
+              category: "NFC Card",
+              year: "2026",
               subtitle: "Dedicated NFC card for instant Google review collection",
               alt: "Minimal business card viewed from above",
-              href: "#pricing"
+              href: "#pricing",
+              ctaLabel: "View project"
             },
             {
               image: "https://img.b2bpic.net/free-photo/close-up-hands-holding-smartphone_23-2149303372.jpg",
               title: "Social Trio Card",
+              category: "NFC Card",
+              year: "2026",
               subtitle: "Direct links to Google, WhatsApp, and Instagram in one tap",
               alt: "Hands holding a smartphone for quick social sharing",
-              href: "#pricing"
+              href: "#pricing",
+              ctaLabel: "View project"
             },
             {
               image: "https://img.b2bpic.net/free-photo/computer-dark-room-with-graphs-screen_169016-48771.jpg",
               title: "Web Performance",
+              category: "Web Build",
+              year: "2026",
               subtitle: "Custom business websites deployed in under 48 hours",
               alt: "Computer screen showing analytics graphs in a dark studio",
-              href: "#services"
+              href: "#services",
+              ctaLabel: "View project"
             },
             {
               image: "https://img.b2bpic.net/free-photo/high-angle-smartphone-tickets-table_23-2149340919.jpg",
               title: "Digital Menus",
+              category: "Hospitality",
+              year: "2026",
               subtitle: "Full stack NFC cards connected to live menu updates",
               alt: "Smartphone and printed cards arranged on a table",
-              href: "#pricing"
+              href: "#pricing",
+              ctaLabel: "View project"
             },
             {
               image: "https://img.b2bpic.net/free-photo/expert-artist-woman-editing-digital-photos-copy-space-computer_482257-118970.jpg",
               title: "Self-Editable Builds",
+              category: "CMS",
+              year: "2026",
               subtitle: "Update your website content effortlessly anytime after launch",
               alt: "Designer editing digital content on a computer screen",
-              href: "#services"
+              href: "#services",
+              ctaLabel: "View project"
             },
             {
               image: "https://img.b2bpic.net/free-photo/employee-working-marketing-setting_23-2151871193.jpg",
               title: "Stock Management",
+              category: "Operations",
+              year: "2026",
               subtitle: "Integrated management tools tailored for growing businesses",
               alt: "Team member managing business operations in a modern workspace",
-              href: "#contact"
+              href: "#contact",
+              ctaLabel: "View project"
             }
           ]}
         />
@@ -403,6 +435,44 @@ export default function HomePage() {
                 text: "Send Inquiry",
                 href: "#contact"
               }
+            }
+          ]}
+        />
+      </div>
+
+      <div id="testimonial" data-webild-section="TestimonialGlassSlider" data-webild-section-id="TestimonialGlassSlider-1" data-section="testimonial">
+        <TestimonialGlassSlider
+          label="Client Perspectives"
+          title="Trusted in Every Handshake"
+          mutedTitle="Every Handshake"
+          description="How teams put smart NFC cards and custom web builds to work in everyday customer conversations."
+          items={[
+            {
+              quote: "One tap puts our contact card, menu, and social links straight onto a customer’s phone without a single printed flyer.",
+              name: "Rohan Sharma",
+              role: "Founder, Northline Cafe",
+              imageSrc: "https://img.b2bpic.net/free-photo/businessman-posing-cafe_1157-45700.jpg",
+              imageAlt: "Portrait of a cafe founder",
+              caseStudyLabel: "Read case study",
+              caseStudyHref: "#showcase"
+            },
+            {
+              quote: "Our custom site went live in under two days, and being able to edit product details ourselves keeps everything current.",
+              name: "Neha Verma",
+              role: "Director, Studio Meridian",
+              imageSrc: "https://img.b2bpic.net/free-photo/confident-smiling-young-businesswoman-sitting-desk-her-modern-office_23-2147943752.jpg",
+              imageAlt: "Portrait of a studio director in an office",
+              caseStudyLabel: "Read case study",
+              caseStudyHref: "#showcase"
+            },
+            {
+              quote: "Customers actually leave feedback now because tapping the card takes two seconds instead of typing out a link.",
+              name: "Karan Mehta",
+              role: "Operations Lead, Urban Motors",
+              imageSrc: "https://img.b2bpic.net/free-photo/young-successful-businessman-smiling-posing-with-crossed-arms-office_176420-910.jpg",
+              imageAlt: "Portrait of an operations lead",
+              caseStudyLabel: "Read case study",
+              caseStudyHref: "#showcase"
             }
           ]}
         />
