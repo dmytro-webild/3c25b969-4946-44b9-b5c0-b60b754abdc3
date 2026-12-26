@@ -31,7 +31,7 @@ const defaultItems: Testimonial[] = [
     quote: "Replacing paper cards with one smart tap transformed how quickly new clients save our details and get in touch.",
     name: "Rohan Sharma",
     role: "Owner, Studio North",
-    imageSrc: "https://img.b2bpic.net/free-photo/businessman-posing-cafe_1157-45700.jpg",
+    imageSrc: "https://img.b2bpic.net/free-photo/businessman-posing-cafe_1157-45700.jpg?_wi=1",
     imageAlt: "Portrait of a business owner",
   },
 ];

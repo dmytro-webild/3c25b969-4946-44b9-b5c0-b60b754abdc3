@@ -451,7 +451,7 @@ export default function HomePage() {
               quote: "One tap puts our contact card, menu, and social links straight onto a customer’s phone without a single printed flyer.",
               name: "Rohan Sharma",
               role: "Founder, Northline Cafe",
-              imageSrc: "https://img.b2bpic.net/free-photo/businessman-posing-cafe_1157-45700.jpg",
+              imageSrc: "https://img.b2bpic.net/free-photo/businessman-posing-cafe_1157-45700.jpg?_wi=2",
               imageAlt: "Portrait of a cafe founder",
               caseStudyLabel: "Read case study",
               caseStudyHref: "#showcase"
@@ -460,7 +460,7 @@ export default function HomePage() {
               quote: "Our custom site went live in under two days, and being able to edit product details ourselves keeps everything current.",
               name: "Neha Verma",
               role: "Director, Studio Meridian",
-              imageSrc: "https://img.b2bpic.net/free-photo/confident-smiling-young-businesswoman-sitting-desk-her-modern-office_23-2147943752.jpg",
+              imageSrc: "https://img.b2bpic.net/free-photo/confident-smiling-young-businesswoman-sitting-desk-her-modern-office_23-2147943752.jpg?_wi=1",
               imageAlt: "Portrait of a studio director in an office",
               caseStudyLabel: "Read case study",
               caseStudyHref: "#showcase"
@@ -469,7 +469,7 @@ export default function HomePage() {
               quote: "Customers actually leave feedback now because tapping the card takes two seconds instead of typing out a link.",
               name: "Karan Mehta",
               role: "Operations Lead, Urban Motors",
-              imageSrc: "https://img.b2bpic.net/free-photo/young-successful-businessman-smiling-posing-with-crossed-arms-office_176420-910.jpg",
+              imageSrc: "https://img.b2bpic.net/free-photo/young-successful-businessman-smiling-posing-with-crossed-arms-office_176420-910.jpg?_wi=1",
               imageAlt: "Portrait of an operations lead",
               caseStudyLabel: "Read case study",
               caseStudyHref: "#showcase"
@@ -536,17 +536,17 @@ export default function HomePage() {
           variant="status"
           avatars={[
             {
-              imageSrc: "https://img.b2bpic.net/free-photo/businessman-posing-cafe_1157-45700.jpg",
+              imageSrc: "https://img.b2bpic.net/free-photo/businessman-posing-cafe_1157-45700.jpg?_wi=3",
               imageAlt: "Businessman posing in a cafe",
               initials: "CP"
             },
             {
-              imageSrc: "https://img.b2bpic.net/free-photo/confident-smiling-young-businesswoman-sitting-desk-her-modern-office_23-2147943752.jpg",
+              imageSrc: "https://img.b2bpic.net/free-photo/confident-smiling-young-businesswoman-sitting-desk-her-modern-office_23-2147943752.jpg?_wi=2",
               imageAlt: "Confident smiling young businesswoman sitting at desk in her modern office",
               initials: "NF"
             },
             {
-              imageSrc: "https://img.b2bpic.net/free-photo/young-successful-businessman-smiling-posing-with-crossed-arms-office_176420-910.jpg",
+              imageSrc: "https://img.b2bpic.net/free-photo/young-successful-businessman-smiling-posing-with-crossed-arms-office_176420-910.jpg?_wi=2",
               imageAlt: "Young successful businessman smiling, posing with crossed arms, over office",
               initials: "LF"
             }
