@@ -1,4 +1,4 @@
-import HeroFluidDashboard from "@/components/sections/hero/HeroFluidDashboard";
+import ScreenWellHero from "@/components/showcase/ScreenWellHero";
 import FeaturesFluidUseCases from "@/components/sections/features/FeaturesFluidUseCases";
 import IntegrationsTileGrid from "@/components/sections/features/IntegrationsTileGrid";
 import PricingFluidPlans from "@/components/sections/pricing/PricingFluidPlans";
@@ -9,8 +9,8 @@ import ContactFluidForm from "@/components/sections/contact/ContactFluidForm";
 export default function HomePage() {
   return (
     <>
-      <div id="hero" data-webild-section="HeroFluidDashboard" data-webild-section-id="HeroFluidDashboard-1" data-section="hero">
-        <HeroFluidDashboard
+      <div id="hero" data-webild-section="ScreenWellHero" data-webild-section-id="ScreenWellHero-1" data-section="hero">
+        <ScreenWellHero
           tag="Innovative NFC Solutions"
           title="Upgrade Your Business Identity"
           mutedTitle="with Smart NFC Cards"
@@ -23,149 +23,40 @@ export default function HomePage() {
             text: "Get a Quote",
             href: "#contact"
           }}
-          variant="board"
-          dashboard={{
-            appName: "BST Connect",
-            menuLabel: "Menu",
-            navItems: [
-              {
-                label: "Overview",
-                icon: "overview"
-              },
-              {
-                label: "NFC Analytics",
-                icon: "chart"
-              },
-              {
-                label: "Cards",
-                icon: "card"
-              },
-              {
-                label: "Web Services",
-                icon: "globe"
-              },
-              {
-                label: "Inquiries",
-                icon: "inbox"
-              }
-            ],
-            activeIndex: 0,
-            generalLabel: "Account",
-            generalItems: [
-              {
-                label: "Settings",
-                icon: "settings"
-              },
-              {
-                label: "Support",
-                icon: "help"
-              }
-            ],
-            pageTitle: "NFC Hub",
-            greeting: "Welcome to BST Dashboard",
-            subline: "Track smart card taps and active web services.",
-            stats: [
-              {
-                label: "Cards Deployed",
-                value: "15,000+",
-                delta: "+12%",
-                points: [
-                  10,
-                  12,
-                  14,
-                  15,
-                  18,
-                  20,
-                  22
-                ]
-              },
-              {
-                label: "Connects Processed",
-                value: "450k+",
-                delta: "+24%",
-                points: [
-                  100,
-                  150,
-                  220,
-                  310,
-                  450
-                ]
-              }
-            ],
-            chart: {
-              title: "Tap Analytics",
-              legend: [
-                "Reviews",
-                "Social"
-              ],
-              bars: [
-                {
-                  label: "Mon",
-                  value: 1200,
-                  target: 2000
-                },
-                {
-                  label: "Tue",
-                  value: 1800,
-                  target: 2000
-                },
-                {
-                  label: "Wed",
-                  value: 2400,
-                  target: 2500
-                },
-                {
-                  label: "Thu",
-                  value: 3100,
-                  target: 3000
-                },
-                {
-                  label: "Fri",
-                  value: 4200,
-                  target: 4000
-                },
-                {
-                  label: "Sat",
-                  value: 3800,
-                  target: 3500
-                }
-              ]
+          screens={[
+            {
+              imageSrc: "photo://matte black nfc smart business card tapping smartphone",
+              imageAlt: "Smart NFC business card tapping a smartphone"
             },
-            table: {
-              title: "Recent Taps",
-              columns: [
-                "Type",
-                "Status"
-              ],
-              rows: [
-                {
-                  title: "Google Review Card",
-                  meta: "Tap from Delhi",
-                  value: "Just now"
-                },
-                {
-                  title: "3-in-1 Social Card",
-                  meta: "Tap from Mumbai",
-                  value: "2 mins ago"
-                },
-                {
-                  title: "Digital Menu Card",
-                  meta: "Tap from Jaipur",
-                  value: "5 mins ago"
-                }
-              ]
+            {
+              imageSrc: "photo://modern dark website dashboard interface on laptop screen",
+              imageAlt: "Custom web dashboard interface on a laptop"
             },
-            promo: {
-              title: "Order Custom Cards",
-              text: "Get smart NFC cards delivered in 48h.",
-              progress: 0.95,
-              button: {
-                text: "Contact Us",
-                href: "#contact"
-              }
+            {
+              imageSrc: "photo://contactless payment nfc card close up dark studio",
+              imageAlt: "Contactless NFC smart card in dark studio lighting"
+            },
+            {
+              imageSrc: "photo://web developer coding responsive business website monitor",
+              imageAlt: "Responsive business website development setup"
+            },
+            {
+              imageSrc: "photo://smartphone showing digital business card profile minimalist",
+              imageAlt: "Digital business card profile on a smartphone"
+            },
+            {
+              imageSrc: "photo://restaurant table digital qr nfc menu on smartphone",
+              imageAlt: "Digital menu accessed via smart NFC tap"
+            },
+            {
+              imageSrc: "photo://minimalist luxury business cards flatlay dark background",
+              imageAlt: "Custom matte business cards on a dark surface"
+            },
+            {
+              imageSrc: "photo://business analytics web application screen dark mode",
+              imageAlt: "Live tap and stock analytics web interface"
             }
-          }}
-          introDelay={0.2}
+          ]}
         />
       </div>
 
