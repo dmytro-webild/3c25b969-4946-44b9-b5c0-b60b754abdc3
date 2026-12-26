@@ -220,7 +220,7 @@ export default function HomePage() {
           label="Web Services"
           title="Web Development & Services Plan"
           mutedTitle="& Services Plan"
-          description="High-performance custom business websites, digital menus, and stock management systems built so you can edit content yourself."
+          description="High-performance custom business websites, digital menus, and stock management systems built so you can edit content yourself contact to your team fore web services plans."
           primaryButton={{
             text: "Send Inquiry",
             href: "#contact"
