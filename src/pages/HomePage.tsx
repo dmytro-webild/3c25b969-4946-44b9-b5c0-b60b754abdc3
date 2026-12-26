@@ -489,8 +489,8 @@ export default function HomePage() {
               period: "/project",
               description: "Interactive digital menu connected directly to smart NFC cards for instant updates.",
               features: [
-                "Live digital menu system",
-                "Smart NFC card integration",
+                "Upto 5 pages",
+                "Custom UI/UX design",
                 "Zero app download required",
                 "Easy menu item edits anytime"
               ],
