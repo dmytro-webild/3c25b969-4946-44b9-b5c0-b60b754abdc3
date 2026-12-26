@@ -26,10 +26,6 @@ export default function Layout() {
               href: "#pricing"
             },
             {
-              name: "Testimonials",
-              href: "#testimonial"
-            },
-            {
               name: "FAQ",
               href: "#faq"
             }
@@ -108,10 +104,6 @@ export default function Layout() {
                 {
                   text: "Why Smart NFC",
                   href: "#integrations"
-                },
-                {
-                  text: "Client Reviews",
-                  href: "#testimonial"
                 },
                 {
                   text: "Contact Us",

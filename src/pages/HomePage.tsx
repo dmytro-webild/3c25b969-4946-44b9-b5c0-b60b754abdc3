@@ -3,7 +3,6 @@ import FeaturesFluidUseCases from "@/components/sections/features/FeaturesFluidU
 import IntegrationsTileGrid from "@/components/sections/features/IntegrationsTileGrid";
 import LiquidGlassCarousel from "@/components/library/osmo/sliders/LiquidGlassCarousel";
 import PricingFluidPlans from "@/components/sections/pricing/PricingFluidPlans";
-import TestimonialGlassSlider from "@/components/sections/testimonial/TestimonialGlassSlider";
 import FaqStickyAccordion from "@/components/sections/faq/FaqStickyAccordion";
 import ContactFluidForm from "@/components/sections/contact/ContactFluidForm";
 
@@ -12,18 +11,8 @@ export default function HomePage() {
     <>
       <div id="hero" data-webild-section="ScreenWellHero" data-webild-section-id="ScreenWellHero-1" data-section="hero">
         <ScreenWellHero
-          tag="Innovative NFC Solutions"
           title="Upgrade Your Business Identity"
-          mutedTitle="with Smart NFC Cards"
-          description="Smart custom NFC business cards paired with high-performance web development. Connect instantly and scale your business effortlessly."
-          primaryButton={{
-            text: "Explore Services",
-            href: "#services"
-          }}
-          secondaryButton={{
-            text: "Get a Quote",
-            href: "#contact"
-          }}
+          align="left"
           screens={[
             {
               imageSrc: "https://img.b2bpic.net/free-photo/front-view-young-male-courier-green-shirt-green-cap-holding-white-card-using-his-smartphone-yellow_140725-21572.jpg",
@@ -414,57 +403,6 @@ export default function HomePage() {
                 text: "Send Inquiry",
                 href: "#contact"
               }
-            }
-          ]}
-        />
-      </div>
-
-      <div id="testimonial" data-webild-section="TestimonialGlassSlider" data-webild-section-id="TestimonialGlassSlider-1" data-section="testimonial">
-        <TestimonialGlassSlider
-          label="Client Stories"
-          title="What Partners Say"
-          mutedTitle="Partners Say"
-          description="Real results from real industry leaders using BST smart NFC cards and high-performance digital networking solutions."
-          items={[
-            {
-              quote: "The NFC setup transformed how we exchange contacts. Professional and fast.",
-              name: "Sarah M.",
-              role: "CEO",
-              metric: "10x tap rate",
-              imageSrc: "https://img.b2bpic.net/free-photo/relaxing-with-laptop-cup-coffee_329181-11582.jpg",
-              imageAlt: "Relaxing with laptop and cup of coffee"
-            },
-            {
-              quote: "Stunning web integration with the cards. Everything just works perfectly.",
-              name: "David C.",
-              role: "Founder",
-              metric: "100% digital",
-              imageSrc: "https://img.b2bpic.net/free-photo/young-businessman-carrying-white-backpack-his-shoulder-hitchhiking_23-2148176143.jpg",
-              imageAlt: "Young businessman carrying white backpack on his shoulder hitchhiking"
-            },
-            {
-              quote: "Their design team captured our aesthetic perfectly in the digital profile.",
-              name: "Elena R.",
-              role: "Creative Lead",
-              metric: "Fast setup",
-              imageSrc: "https://img.b2bpic.net/free-photo/urban-meeting-woman-confidence-office-building_1134-851.jpg",
-              imageAlt: "urban meeting woman confidence office building"
-            },
-            {
-              quote: "Super reliable infrastructure and quick support for our custom needs.",
-              name: "Mark J.",
-              role: "Engineering",
-              metric: "< 48h setup",
-              imageSrc: "https://img.b2bpic.net/free-photo/stylish-bearded-hipster-male-dressed-suit-sunglasses-dark-grey-background_613910-4689.jpg",
-              imageAlt: "A stylish bearded hipster male dressed in a suit and sunglasses over dark grey background."
-            },
-            {
-              quote: "We've seen a measurable increase in conversion since moving to NFC.",
-              name: "Kimberly Wu",
-              role: "Director",
-              metric: "+45% leads",
-              imageSrc: "https://img.b2bpic.net/free-photo/young-woman-using-tablet-office_23-2148056090.jpg",
-              imageAlt: "Young woman using tablet in office"
             }
           ]}
         />

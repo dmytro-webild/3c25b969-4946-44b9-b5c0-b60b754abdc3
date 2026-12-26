@@ -24,6 +24,7 @@ type ScreenWellHeroProps = {
   primaryButton?: Action;
   secondaryButton?: Action;
   length?: number;
+  align?: "center" | "left";
   ariaLabel?: string;
   className?: string;
   titleClassName?: string;
@@ -127,6 +128,7 @@ const ScreenWellHero = ({
   primaryButton,
   secondaryButton,
   length = 3,
+  align = "center",
   ariaLabel,
   className,
   titleClassName,
@@ -463,15 +465,30 @@ ${waveGlsl}`)
           </div>
         )}
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,color-mix(in_srgb,var(--accent)_14%,transparent)_0%,transparent_55%)]" />
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,color-mix(in_srgb,var(--background)_82%,transparent)_0%,color-mix(in_srgb,var(--background)_48%,transparent)_36%,transparent_64%,color-mix(in_srgb,var(--background)_84%,transparent)_100%)]" />
+        <div
+          className={cn(
+            "pointer-events-none absolute inset-0",
+            align === "left"
+              ? "bg-[linear-gradient(to_right,color-mix(in_srgb,var(--background)_82%,transparent)_0%,color-mix(in_srgb,var(--background)_52%,transparent)_42%,transparent_72%)]"
+              : "bg-[radial-gradient(ellipse_at_center,color-mix(in_srgb,var(--background)_82%,transparent)_0%,color-mix(in_srgb,var(--background)_48%,transparent)_36%,transparent_64%,color-mix(in_srgb,var(--background)_84%,transparent)_100%)]"
+          )}
+        />
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-background to-transparent" />
         <div ref={fadeRef} className="pointer-events-none absolute inset-0 bg-background opacity-0" />
 
         <div
           ref={copyRef}
-          className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-[var(--gutter)] text-center will-change-transform"
+          className={cn(
+            "pointer-events-none absolute inset-0 flex flex-col justify-center will-change-transform",
+            align === "left" ? "items-start text-left" : "items-center px-[var(--gutter)] text-center"
+          )}
         >
-          <div className="mx-auto flex w-full max-w-[54rem] flex-col items-center gap-5">
+          <div
+            className={cn(
+              "mx-auto flex flex-col gap-5",
+              align === "left" ? "w-[var(--container)] items-start" : "w-full max-w-[54rem] items-center"
+            )}
+          >
             {tag && (
               <div className="inline-flex items-center gap-2 rounded-lg border border-border bg-card/85 px-3 py-1.5 text-foreground/85 backdrop-blur-sm">
                 <Sparkle aria-hidden="true" size={12} fill="currentColor" />
