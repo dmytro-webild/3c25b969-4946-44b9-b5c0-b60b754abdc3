@@ -2,7 +2,7 @@ import { useRef } from "react";
 import { motion, useInView, useReducedMotion, useScroll, useTransform } from "motion/react";
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
-import { ArrowRight, Sparkle } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import FluidPanel from "@/components/kit/FluidPanel";
 import MutedAccentTitle from "@/components/kit/MutedAccentTitle";
 import { useImageReady, useKitMotion } from "@/components/kit/kitMotion";
@@ -92,12 +92,11 @@ const ContactFluidForm = ({
     <section aria-label={ariaLabel ?? title} className={cn("relative py-[var(--section-space)] text-foreground", className)}>
       <div className="mx-auto w-[var(--container)]">
         {tag && (
-          <motion.div {...rise(0)} className="inline-flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-1.5 text-foreground/85">
-            <Sparkle aria-hidden="true" size={12} fill="currentColor" />
-            <p className="text-[length:var(--text-small)]">{tag}</p>
-          </motion.div>
+          <motion.p {...rise(0)} className="font-mono text-[0.72rem] uppercase tracking-[0.18em] text-muted-foreground">
+            {tag}
+          </motion.p>
         )}
-        <MutedAccentTitle text={title} muted={mutedTitle} as="h2" className="mt-5 max-w-[18ch] text-[length:var(--text-h1)] [overflow-wrap:anywhere]" />
+        <MutedAccentTitle text={title} muted={mutedTitle} as="h2" className="mt-4 max-w-[18ch] text-[length:var(--text-h1)] font-normal leading-[1.03] tracking-[-0.02em] [overflow-wrap:anywhere]" />
         <div className="mt-[clamp(2rem,4vw,3.5rem)] grid gap-[var(--gap)] lg:grid-cols-2">
           <motion.form {...rise(0.1)} onSubmit={form.onSubmit} className="kit-card flex flex-col gap-5 p-6">
             {form.honeypot}

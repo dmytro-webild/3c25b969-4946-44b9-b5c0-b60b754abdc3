@@ -1,855 +1,340 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { motion, useReducedMotion } from "motion/react";
-import gsap from "gsap";
-import * as THREE from "three";
-import { ArrowLeft, ArrowRight, Sparkle } from "lucide-react";
-import { createRenderer, releaseRenderer } from "@/components/kit/webgl";
+import { useCallback, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
 import MutedAccentTitle from "@/components/kit/MutedAccentTitle";
-import { useKitMotion } from "@/components/kit/kitMotion";
 import Media from "@/components/kit/Media";
-import { clsx, type ClassValue } from "clsx";
-import { twMerge } from "tailwind-merge";
+import { useKitMotion } from "@/components/kit/kitMotion";
 
-const cn = (...inputs: ClassValue[]) => twMerge(clsx(inputs));
-
-export interface LiquidGlassItem {
+export type LiquidGlassItem = {
   image: string;
   title: string;
   subtitle?: string;
   alt?: string;
   href?: string;
-}
+  category?: string;
+  year?: string;
+  summary?: string;
+  ctaLabel?: string;
+};
 
-export interface LiquidGlassCarouselProps {
+export type LiquidGlassCarouselProps = {
   label?: string;
   title?: string;
   mutedTitle?: string;
   description?: string;
   items?: LiquidGlassItem[];
-  wheel?: "horizontal" | "all" | "off";
-  lensColor?: string;
   ariaLabel?: string;
   className?: string;
-}
-
-const vertexShader = `
-  varying vec2 vUv;
-  void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }
-`;
-
-const fragmentShader = `
-  #define PI 3.14159265
-  precision highp float;
-  varying vec2 vUv;
-  uniform sampler2D uTex;
-  uniform vec2  uCenter;
-  uniform float uSizeX;
-  uniform float uSizeY;
-  uniform float uAspect;
-  uniform float uZoom;
-  uniform float uDispersion;
-  uniform float uGlow;
-  uniform float uWhiteGlow;
-  uniform float uNovaSize;
-  uniform float uBlueRing;
-  uniform float uRingRadius;
-  uniform float uRingWidth;
-  uniform float uShimmer;
-  uniform float uShimmerFreq;
-  uniform float uShimmerSpeed;
-  uniform float uShimmerDepth;
-  uniform float uTime;
-  uniform float uRimStart;
-  uniform float uRimTangential;
-  uniform float uRimFreq1;
-  uniform float uRimFreq2;
-  uniform vec3  uBlueColor;
-  uniform float uRimLine;
-  uniform float uRimLinePos;
-  uniform float uRimLineWidth;
-  uniform float uVignette;
-  uniform float uVignetteSize;
-  uniform float uRotation;
-  uniform int   uSamples;
-  uniform float uInner;
-  const int MAX_SAMPLES = 16;
-  vec3 scene(vec2 at) { return texture2D(uTex, vec2((at.x - 0.5) * uInner + 0.5, at.y)).rgb; }
-  vec3 discLens(vec2 center, float aspectCorrect, out float outA) {
-    vec2 p = (vUv - center);
-    p.x *= aspectCorrect;
-    float ca = cos(uRotation), sa = sin(uRotation);
-    p = mat2(ca, -sa, sa, ca) * p;
-    vec2 halfSize = vec2(uSizeX, uSizeY);
-    float dist = length(p / halfSize);
-    outA = 0.0;
-    float maskND = dist;
-    if (maskND > 1.0) return vec3(0.0);
-    float shapeND = clamp(maskND, 0.0, 1.0);
-    float nd = clamp(dist, 0.0, 1.0);
-    vec2  offset = vUv - center;
-    vec2  radialDir = normalize(offset + 1e-6);
-    vec2  tangentDir = vec2(-radialDir.y, radialDir.x);
-    float angle = atan(p.y, p.x);
-    float pull = uZoom * 0.30 * (nd * nd);
-    float rimStrength = smoothstep(uRimStart, 1.0, nd);
-    float fluidWave = sin(angle * uRimFreq1) * 0.55 + sin(angle * uRimFreq2) * 0.25;
-    float rScreen = (uSizeX + uSizeY) * 0.5;
-    vec2  rimOff = tangentDir * fluidWave * rimStrength * rScreen * uRimTangential;
-    vec2 baseUV = center + offset * (1.0 - pull) + rimOff;
-    float rimMask = smoothstep(0.55, 1.0, nd);
-    vec2  dispDir = offset * uDispersion * 0.004 * rimMask;
-    int N = uSamples;
-    if (N < 2) N = 2;
-    if (N > MAX_SAMPLES) N = MAX_SAMPLES;
-    vec3 col = vec3(0.0);
-    vec3 caW = vec3(0.0);
-    for (int i = 0; i < MAX_SAMPLES; i++) {
-      if (i >= N) break;
-      float t = float(i) / float(N - 1);
-      vec2 sUV = baseUV + dispDir * (t - 0.5);
-      vec3 s = scene(sUV);
-      vec3 w = vec3(
-        exp(-pow((t - 0.00) / 0.38, 2.0)),
-        exp(-pow((t - 0.50) / 0.38, 2.0)),
-        exp(-pow((t - 1.00) / 0.38, 2.0))
-      );
-      col += s * w;
-      caW += w;
-    }
-    col /= max(caW, vec3(0.001));
-    col *= mix(0.91, 1.0, smoothstep(0.0, 0.38, shapeND));
-    float r2 = shapeND * shapeND * 0.25;
-    float gs = max(uNovaSize * uGlow * 0.003, 0.004);
-    float nova = exp(-r2 / gs) + exp(-r2 / (gs * 7.0)) * 0.18;
-    nova *= uWhiteGlow * (uGlow / 17.0) * 1.15;
-    col += vec3(nova);
-    float dC = shapeND * 0.5;
-    float tR = clamp(uRingRadius, 0.1, 0.49);
-    float rW = max(uRingWidth, 0.003);
-    float ring = exp(-pow((dC - tR) / rW, 2.0));
-    ring *= uBlueRing * (uGlow / 17.0) * 1.8;
-    if (uShimmer > 0.5) ring *= sin(angle * uShimmerFreq + uTime * uShimmerSpeed) * uShimmerDepth + (1.0 - uShimmerDepth);
-    float ringAura = exp(-pow((dC - tR) / (rW * 6.0), 2.0)) * 0.28 * uBlueRing * (uGlow / 17.0);
-    col += uBlueColor * (ring + ringAura);
-    col += vec3(exp(-pow((dC - uRimLinePos) / max(uRimLineWidth, 0.0001), 2.0)) * uRimLine);
-    outA = smoothstep(1.0, 0.93, maskND);
-    return col;
-  }
-  void main(){
-    vec3 base = scene(vUv);
-    vec3 outc = base;
-    float a = 0.0;
-    vec3 c = discLens(uCenter, uAspect, a);
-    outc = mix(outc, c, a);
-    if (uVignette > 0.001) {
-      vec2 vc = vUv - 0.5;
-      vc.x *= uAspect;
-      float d = length(vc) / max(uVignetteSize, 0.0001);
-      float vig = 1.0 - uVignette * smoothstep(0.5, 1.0, d);
-      outc *= clamp(vig, 0.0, 1.0);
-    }
-    gl_FragColor = vec4(outc, 1.0);
-    #include <colorspace_fragment>
-  }
-`;
-
-const toColor = (css: string, fallback: string) => {
-  const c = document.createElement("canvas");
-  c.width = 1;
-  c.height = 1;
-  const ctx = c.getContext("2d");
-  if (!ctx) return new THREE.Color(fallback);
-  ctx.fillStyle = fallback;
-  ctx.fillStyle = css;
-  ctx.fillRect(0, 0, 1, 1);
-  const [r, g, b] = ctx.getImageData(0, 0, 1, 1).data;
-  return new THREE.Color().setRGB(r / 255, g / 255, b / 255, THREE.SRGBColorSpace);
 };
 
-const backgroundOf = (element: HTMLElement) => {
-  let node: HTMLElement | null = element;
-  while (node && node !== document.documentElement) {
-    const color = getComputedStyle(node).backgroundColor;
-    if (color && color !== "transparent" && color !== "rgba(0, 0, 0, 0)") return color;
-    node = node.parentElement;
-  }
-  return "#0b0c0c";
-};
+const DEFAULT_ITEMS: LiquidGlassItem[] = [
+  {
+    image: "https://img.b2bpic.net/free-photo/closeup-credit-card-smartphone-woman-s-hands_273609-15495.jpg",
+    title: "Single-Tap NFC",
+    category: "Hardware",
+    year: "2026",
+    subtitle: "Share contacts and profiles instantly with no app download",
+    alt: "Close-up of a smart card tapped against a smartphone",
+    href: "#pricing",
+  },
+];
+
+const MINOR_TICKS_PER_GAP = 4;
 
 const LiquidGlassCarousel = ({
-  label,
-  title,
-  mutedTitle,
-  description,
-  items = [],
-  wheel = "horizontal",
-  lensColor,
+  label = "Showcase",
+  title = "Built for Every Tap and Screen",
+  mutedTitle = "Every Tap and Screen",
+  description = "Explore our featured NFC hardware and web projects designed for instant connection.",
+  items = DEFAULT_ITEMS,
   ariaLabel,
-  className,
+  className = "",
 }: LiquidGlassCarouselProps) => {
   const reduce = useReducedMotion() ?? false;
-  const kit = useKitMotion();
-  const wrapperRef = useRef<HTMLElement>(null);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const captionRef = useRef<HTMLDivElement>(null);
-  const itemRefs = useRef<(HTMLElement | null)[]>([]);
-  const goRef = useRef<(step: number) => void>(() => {});
-  const [canvasOn, setCanvasOn] = useState(false);
+  const { ease, base } = useKitMotion();
   const [active, setActive] = useState(0);
+  const [direction, setDirection] = useState(1);
+  const pointerStartX = useRef<number | null>(null);
+  const total = items.length;
 
-  useEffect(() => {
-    const wrapper = wrapperRef.current;
-    const mount = canvasRef.current;
-    if (!wrapper || !mount || !items.length) return;
+  const goTo = useCallback(
+    (nextIndex: number) => {
+      if (total <= 1) return;
+      const wrapped = ((nextIndex % total) + total) % total;
+      if (wrapped === active) return;
+      setDirection(nextIndex > active ? 1 : -1);
+      setActive(wrapped);
+    },
+    [active, total]
+  );
 
-    const sideRoom = 0.25;
-    const panelHeight = 0.56;
-    const panelGap = 40;
-    const lensWidth = 1;
-    const lensHeight = 0.6;
-    const lensRotation = 90;
-    const lensWidthNarrow = 1;
-    const lensHeightNarrow = 0.7;
-    const lensRotationNarrow = 90;
-    const textureDetail = 1.5;
-    const panelWidthMax = 0.78;
-    const narrowBreakpoint = 768;
-    const repeats = 4;
-    const ease = 0.09;
-    const wheelSpeed = 1.4;
-    const dragSpeed = 1.6;
-    const touchSpeed = 1;
-    const touchEase = 0.22;
-    const friction = 0.865;
-    const snapIdle = 120;
-    const snapEase = 0.05;
-    const shrinkMax = 60;
-    const shrinkAttack = 0.25;
-    const shrinkDecay = 0.06;
-    const clickSlop = 6;
-    const touchClickSlop = 12;
-    const flickIdle = 90;
+  const onKeyDown = (event: KeyboardEvent<HTMLElement>) => {
+    if (total <= 1) return;
+    if (event.key === "ArrowRight") {
+      event.preventDefault();
+      goTo(active + 1);
+    } else if (event.key === "ArrowLeft") {
+      event.preventDefault();
+      goTo(active - 1);
+    } else if (event.key === "Home") {
+      event.preventDefault();
+      goTo(0);
+    } else if (event.key === "End") {
+      event.preventDefault();
+      goTo(total - 1);
+    }
+  };
 
-    const setup = () => {
-      const total = items.length;
-      let W = Math.max(1, mount.clientWidth);
-      let H = Math.max(1, mount.clientHeight);
-      let narrow = W < narrowBreakpoint;
-      let panelH = 0;
-      const renderer = createRenderer({ antialias: true, alpha: false, canvas: mount });
-      if (!renderer) return undefined;
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-      renderer.setSize(W, H, false);
-      renderer.setClearColor(toColor(backgroundOf(wrapper), "#0b0c0c"), 1);
-      const scene = new THREE.Scene();
-      const camera = new THREE.OrthographicCamera(-W / 2, W / 2, H / 2, -H / 2, -100, 100);
-      camera.position.z = 10;
-      const maxAnisotropy = renderer.capabilities.getMaxAnisotropy();
-      const sources: { tex: THREE.Texture | null; aspect: number }[] = items.map(() => ({ tex: null, aspect: 1.5 }));
-      const loader = new THREE.TextureLoader();
-      loader.setCrossOrigin("anonymous");
-      let disposed = false;
+  const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
+    if (event.pointerType === "mouse" && event.button !== 0) return;
+    pointerStartX.current = event.clientX;
+  };
 
-      const measurePanel = () => {
-        let widest = 1;
-        for (let i = 0; i < sources.length; i++) widest = Math.max(widest, sources[i].aspect);
-        panelH = Math.min(H * panelHeight, (W * panelWidthMax) / widest);
-      };
-      measurePanel();
+  const onPointerUp = (event: PointerEvent<HTMLDivElement>) => {
+    if (pointerStartX.current === null) return;
+    const dx = event.clientX - pointerStartX.current;
+    pointerStartX.current = null;
+    if (Math.abs(dx) < 48) return;
+    if (dx < 0) goTo(active + 1);
+    else goTo(active - 1);
+  };
 
-      const fitToPanel = (image: HTMLImageElement) => {
-        const cap = Math.round(panelH * Math.min(window.devicePixelRatio || 1, 2) * textureDetail);
-        const height = image.naturalHeight || image.height;
-        const width = image.naturalWidth || image.width;
-        if (!height || height <= cap) return image;
-        const scaled = document.createElement("canvas");
-        scaled.width = Math.max(1, Math.round(width * (cap / height)));
-        scaled.height = cap;
-        scaled.getContext("2d")?.drawImage(image, 0, 0, scaled.width, scaled.height);
-        return scaled;
-      };
+  if (total === 0) return null;
 
-      const slotWidth = (index: number) => sources[index].aspect * panelH + panelGap;
-      let offsets: number[] = [];
-      let totalWidth = 0;
-      const recomputeTotal = () => {
-        offsets = [];
-        let acc = 0;
-        for (let i = 0; i < sources.length; i++) {
-          offsets.push(acc);
-          acc += slotWidth(i);
-        }
-        totalWidth = acc;
-      };
-      recomputeTotal();
-      const slotCenter = (index: number) => offsets[index] + slotWidth(index) / 2 - panelGap / 2;
-      const centerForIndex = (index: number) => {
-        const loop = Math.floor(index / total);
-        const s = ((index % total) + total) % total;
-        return slotCenter(s) + loop * totalWidth;
-      };
-      const nearestIndex = (value: number) => {
-        if (!totalWidth) return 0;
-        let best = 0;
-        let bestDist = Infinity;
-        for (let i = 0; i < total; i++) {
-          const center = slotCenter(i);
-          const k = Math.round((value - center) / totalWidth);
-          const dist = Math.abs(center + k * totalWidth - value);
-          if (dist < bestDist) {
-            bestDist = dist;
-            best = i + k * total;
-          }
-        }
-        return best;
-      };
-      const sourceIndex = (value: number) => ((nearestIndex(value) % total) + total) % total;
-
-      let scroll = centerForIndex(0);
-      let target = scroll;
-      let userInteracted = false;
-      let velocity = 0;
-      let prevScroll = 0;
-      let scrollEnergy = 0;
-      let lastInput = performance.now();
-      let snapped = false;
-      let lastCenter = -1;
-
-      items.forEach((item, i) => {
-        loader.load(item.image, (tex) => {
-          if (disposed) {
-            tex.dispose();
-            return;
-          }
-          const img = tex.image as HTMLImageElement;
-          if (!img.naturalWidth || !img.naturalHeight) return;
-          sources[i].aspect = img.naturalWidth / img.naturalHeight;
-          measurePanel();
-          tex.image = fitToPanel(img) as HTMLImageElement;
-          tex.minFilter = THREE.LinearMipmapLinearFilter;
-          tex.magFilter = THREE.LinearFilter;
-          tex.generateMipmaps = true;
-          tex.anisotropy = maxAnisotropy;
-          tex.colorSpace = THREE.SRGBColorSpace;
-          tex.needsUpdate = true;
-          sources[i].tex = tex;
-          recomputeTotal();
-          if (!userInteracted) {
-            scroll = centerForIndex(0);
-            target = scroll;
-          }
-        });
-      });
-
-      const placeholderColor = toColor(getComputedStyle(wrapper).getPropertyValue("--card").trim() || "#111212", "#111212");
-      const panelGeometry = new THREE.PlaneGeometry(1, 1);
-      const pool: { mesh: THREE.Mesh; mat: THREE.MeshBasicMaterial; srcIndex: number; bound: boolean }[] = [];
-      for (let r = 0; r < repeats; r++) {
-        for (let i = 0; i < total; i++) {
-          const mat = new THREE.MeshBasicMaterial({ color: placeholderColor.clone(), transparent: true });
-          const mesh = new THREE.Mesh(panelGeometry, mat);
-          mesh.visible = false;
-          scene.add(mesh);
-          pool.push({ mesh, mat, srcIndex: i, bound: false });
-        }
-      }
-
-      const dpr = renderer.getPixelRatio() || 1;
-      const bufferW = () => Math.max(1, Math.round(W * dpr));
-      const bufferH = () => Math.max(1, Math.round(H * dpr));
-      const wideW = () => bufferW() + 2 * Math.ceil(bufferW() * sideRoom);
-      const rt = new THREE.WebGLRenderTarget(wideW(), bufferH());
-      const widenCamera = () => {
-        const reach = (W / 2) * (wideW() / bufferW());
-        camera.left = -reach;
-        camera.right = reach;
-        camera.top = H / 2;
-        camera.bottom = -H / 2;
-        camera.updateProjectionMatrix();
-      };
-      widenCamera();
-      const lensScene = new THREE.Scene();
-      const lensCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-      const ringColor = lensColor ?? getComputedStyle(wrapper).getPropertyValue("--accent").trim();
-      const lensUniforms = {
-        uTex: { value: rt.texture },
-        uInner: { value: bufferW() / wideW() },
-        uCenter: { value: new THREE.Vector2(0.5, 0.5) },
-        uSizeX: { value: (narrow ? lensWidthNarrow : lensWidth) * (W / H) },
-        uSizeY: { value: (narrow ? lensHeightNarrow : lensHeight) * (W / H) },
-        uRotation: { value: ((narrow ? lensRotationNarrow : lensRotation) * Math.PI) / 180 },
-        uAspect: { value: W / H },
-        uZoom: { value: 0.4 },
-        uDispersion: { value: 11 },
-        uGlow: { value: 4 },
-        uWhiteGlow: { value: 0.1 },
-        uNovaSize: { value: 12 },
-        uBlueRing: { value: 1 },
-        uRingRadius: { value: 0.49 },
-        uRingWidth: { value: 0.01 },
-        uShimmer: { value: 1 },
-        uShimmerFreq: { value: 12 },
-        uShimmerSpeed: { value: 3.5 },
-        uShimmerDepth: { value: 0.12 },
-        uTime: { value: 0 },
-        uRimStart: { value: 0.578 },
-        uRimTangential: { value: 0.3 },
-        uRimFreq1: { value: 2 },
-        uRimFreq2: { value: 1 },
-        uBlueColor: { value: toColor(ringColor || "#059669", "#059669") },
-        uRimLine: { value: 1 },
-        uRimLinePos: { value: 0.488 },
-        uRimLineWidth: { value: 0.003 },
-        uVignette: { value: 0 },
-        uVignetteSize: { value: 0.3 },
-        uSamples: { value: 16 },
-      };
-      const lensMat = new THREE.ShaderMaterial({ uniforms: lensUniforms, vertexShader, fragmentShader });
-      const lensQuad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), lensMat);
-      lensScene.add(lensQuad);
-
-      const applyLook = () => {
-        renderer.setClearColor(toColor(backgroundOf(wrapper), "#0b0c0c"), 1);
-        const current = sourceIndex(scroll);
-        measurePanel();
-        recomputeTotal();
-        scroll = centerForIndex(current);
-        target = scroll;
-        lensUniforms.uAspect.value = W / H;
-        lensUniforms.uSizeX.value = (narrow ? lensWidthNarrow : lensWidth) * (W / H);
-        lensUniforms.uSizeY.value = (narrow ? lensHeightNarrow : lensHeight) * (W / H);
-        lensUniforms.uRotation.value = ((narrow ? lensRotationNarrow : lensRotation) * Math.PI) / 180;
-      };
-
-      type PanelRect = { left: number; right: number; top: number; bottom: number; poolIdx: number; srcIndex: number; centerX: number };
-      let panelRects: PanelRect[] = [];
-      let centeredPanel: { srcIndex: number; poolIdx: number } | null = null;
-      const layout = () => {
-        panelRects = [];
-        centeredPanel = null;
-        let centeredDist = Infinity;
-        const half = W * (0.5 + sideRoom);
-        pool.forEach((p, poolIdx) => {
-          const rep = Math.floor(poolIdx / total);
-          const i = p.srcIndex;
-          const src = sources[i];
-          let x = slotCenter(i) - scroll;
-          x = ((x % totalWidth) + totalWidth) % totalWidth;
-          x += (rep - Math.floor(repeats / 2)) * totalWidth;
-          if (x > half + totalWidth) x -= totalWidth * repeats;
-          const centerX = x;
-          if (Math.abs(centerX) > half + slotWidth(i)) {
-            p.mesh.visible = false;
-            return;
-          }
-          const shrink = 1 - 0.25 * scrollEnergy;
-          const h = panelH * shrink;
-          const w = src.aspect * panelH * shrink;
-          if (src.tex && !p.bound) {
-            p.mat.map = src.tex;
-            p.mat.color.set(0xffffff);
-            p.mat.needsUpdate = true;
-            p.bound = true;
-          }
-          p.mesh.visible = true;
-          p.mesh.position.set(centerX, 0, 0);
-          p.mesh.scale.set(w, h, 1);
-          const sx = centerX + W / 2;
-          const sy = H / 2;
-          panelRects.push({ left: sx - w / 2, right: sx + w / 2, top: sy - h / 2, bottom: sy + h / 2, poolIdx, srcIndex: i, centerX });
-          if (Math.abs(centerX) < centeredDist) {
-            centeredDist = Math.abs(centerX);
-            centeredPanel = { srcIndex: i, poolIdx };
-          }
-        });
-      };
-
-      const el = mount;
-      el.style.touchAction = wheel === "all" ? "none" : "pan-y";
-      const rectOf = (px: number, py: number) => {
-        const bounds = el.getBoundingClientRect();
-        const x = px - bounds.left;
-        const y = py - bounds.top;
-        for (let i = 0; i < panelRects.length; i++) {
-          const r = panelRects[i];
-          if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) return r;
-        }
-        return null;
-      };
-
-      let dragging = false;
-      let dragPointerId: number | null = null;
-      let dragLastX = 0;
-      let dragDist = 0;
-      let dragVel = 0;
-      let dragMoveT = 0;
-      let suppressClick = false;
-      let dragPointerType = "mouse";
-      let lastPointerX = NaN;
-      let lastPointerY = NaN;
-      let pointerInside = false;
-      let lastPointerType = "mouse";
-      const setHover = (on: boolean) => {
-        el.style.cursor = dragging ? "grabbing" : on ? "grab" : "";
-      };
-      const refreshHover = () => {
-        if (!pointerInside || lastPointerType !== "mouse") return;
-        if (!Number.isFinite(lastPointerX)) return;
-        setHover(rectOf(lastPointerX, lastPointerY) !== null);
-      };
-      const onWheel = (e: WheelEvent) => {
-        if (wheel === "off") return;
-        const sideways = Math.abs(e.deltaX) > Math.abs(e.deltaY);
-        if (wheel === "horizontal" && !sideways) return;
-        e.preventDefault();
-        userInteracted = true;
-        target += (sideways ? e.deltaX : e.deltaY) * wheelSpeed;
-        lastInput = performance.now();
-        snapped = false;
-      };
-      const onPointerDown = (e: PointerEvent) => {
-        suppressClick = false;
-        if (dragging) return;
-        if (e.button !== 0 && e.pointerType === "mouse") return;
-        dragging = true;
-        dragPointerId = e.pointerId;
-        dragPointerType = e.pointerType || "mouse";
-        try {
-          el.setPointerCapture(e.pointerId);
-        } catch {
-          dragPointerId = e.pointerId;
-        }
-        dragLastX = e.clientX;
-        lastPointerX = e.clientX;
-        lastPointerY = e.clientY;
-        dragDist = 0;
-        dragVel = 0;
-        dragMoveT = performance.now();
-        setHover(false);
-        velocity = 0;
-        userInteracted = true;
-        snapped = false;
-        lastInput = dragMoveT;
-      };
-      const onPointerMove = (e: PointerEvent) => {
-        if (dragging && e.pointerId === dragPointerId) {
-          const sens = dragPointerType === "mouse" ? dragSpeed : touchSpeed;
-          const dx = e.clientX - dragLastX;
-          dragLastX = e.clientX;
-          dragDist += Math.abs(dx);
-          target -= dx * sens;
-          dragVel = dragVel * 0.6 + -dx * sens * 0.4;
-          dragMoveT = performance.now();
-          lastInput = dragMoveT;
-          snapped = false;
-        }
-        lastPointerX = e.clientX;
-        lastPointerY = e.clientY;
-        lastPointerType = e.pointerType || "mouse";
-        pointerInside = true;
-        if (e.pointerType !== "mouse") return;
-        setHover(rectOf(e.clientX, e.clientY) !== null);
-      };
-      const onPointerUp = (e: PointerEvent) => {
-        if (!dragging) return;
-        if (dragPointerId !== null && e.pointerId !== dragPointerId) return;
-        dragging = false;
-        if (dragPointerId !== null) {
-          if (el.hasPointerCapture(dragPointerId)) el.releasePointerCapture(dragPointerId);
-          dragPointerId = null;
-        }
-        velocity = performance.now() - dragMoveT > flickIdle ? 0 : dragVel;
-        dragVel = 0;
-        lastInput = performance.now();
-        snapped = false;
-        suppressClick = dragDist > (dragPointerType === "mouse" ? clickSlop : touchClickSlop);
-        if (dragPointerType === "mouse") setHover(rectOf(lastPointerX, lastPointerY) !== null);
-        else setHover(false);
-      };
-      const onEnter = (e: PointerEvent) => {
-        pointerInside = true;
-        lastPointerType = e.pointerType || "mouse";
-      };
-      const onLeave = () => {
-        pointerInside = false;
-        setHover(false);
-      };
-      const followLink = (srcIndex: number, e: MouseEvent) => {
-        const node = itemRefs.current[srcIndex];
-        if (!(node instanceof HTMLAnchorElement) || !node.href) return;
-        if (e.metaKey || e.ctrlKey || e.shiftKey || node.target === "_blank") {
-          window.open(node.href, node.target || "_blank", "noopener");
-          return;
-        }
-        node.click();
-      };
-      const onClick = (e: MouseEvent) => {
-        if (suppressClick) {
-          suppressClick = false;
-          return;
-        }
-        const hit = rectOf(e.clientX, e.clientY);
-        if (!hit) return;
-        if (centeredPanel && hit.poolIdx === centeredPanel.poolIdx) {
-          followLink(hit.srcIndex, e);
-          return;
-        }
-        userInteracted = true;
-        velocity = 0;
-        target = centerForIndex(nearestIndex(scroll + hit.centerX));
-        snapped = true;
-        setHover(false);
-      };
-
-      goRef.current = (step) => {
-        userInteracted = true;
-        velocity = 0;
-        target = centerForIndex(nearestIndex(target) + step);
-        snapped = true;
-      };
-
-      el.addEventListener("wheel", onWheel, { passive: false });
-      el.addEventListener("pointerdown", onPointerDown);
-      el.addEventListener("pointermove", onPointerMove);
-      el.addEventListener("pointerup", onPointerUp);
-      el.addEventListener("pointercancel", onPointerUp);
-      el.addEventListener("pointerenter", onEnter);
-      el.addEventListener("pointerleave", onLeave);
-      el.addEventListener("click", onClick);
-
-      let raf = 0;
-      let visible = true;
-      const tick = () => {
-        if (!dragging) {
-          target += velocity;
-          velocity *= friction;
-          if (Math.abs(velocity) < 0.05) velocity = 0;
-          if (!snapped && performance.now() - lastInput > snapIdle) {
-            target = centerForIndex(nearestIndex(scroll));
-            snapped = true;
-          }
-        }
-        const follow = dragging && dragPointerType !== "mouse" ? touchEase : snapped ? snapEase : ease;
-        scroll += (target - scroll) * follow;
-        const ci = sourceIndex(scroll);
-        if (ci !== lastCenter) {
-          lastCenter = ci;
-          setActive(ci);
-        }
-        const rawSpeed = scroll - prevScroll;
-        prevScroll = scroll;
-        const norm = Math.min(1, Math.abs(rawSpeed) / Math.max(1, shrinkMax));
-        const k = norm > scrollEnergy ? shrinkAttack : shrinkDecay;
-        scrollEnergy += (norm - scrollEnergy) * k;
-        layout();
-        refreshHover();
-        lensUniforms.uTime.value = performance.now() * 0.001;
-        renderer.setRenderTarget(rt);
-        renderer.render(scene, camera);
-        renderer.setRenderTarget(null);
-        renderer.render(lensScene, lensCam);
-        raf = visible ? requestAnimationFrame(tick) : 0;
-      };
-
-      const viewObserver = new IntersectionObserver(([entry]) => {
-        visible = entry.isIntersecting;
-        if (visible && !raf) tick();
-      });
-      viewObserver.observe(mount);
-
-      const onResize = () => {
-        const nextW = mount.clientWidth;
-        const nextH = mount.clientHeight;
-        if (!nextW || !nextH) return;
-        W = nextW;
-        H = nextH;
-        renderer.setSize(W, H, false);
-        widenCamera();
-        rt.setSize(wideW(), bufferH());
-        lensUniforms.uInner.value = bufferW() / wideW();
-        narrow = W < narrowBreakpoint;
-        applyLook();
-      };
-      const resizeObserver = new ResizeObserver(onResize);
-      resizeObserver.observe(mount);
-      setCanvasOn(true);
-      tick();
-
-      return () => {
-        disposed = true;
-        cancelAnimationFrame(raf);
-        resizeObserver.disconnect();
-        viewObserver.disconnect();
-        el.removeEventListener("wheel", onWheel);
-        el.removeEventListener("pointerdown", onPointerDown);
-        el.removeEventListener("pointermove", onPointerMove);
-        el.removeEventListener("pointerup", onPointerUp);
-        el.removeEventListener("pointercancel", onPointerUp);
-        el.removeEventListener("pointerenter", onEnter);
-        el.removeEventListener("pointerleave", onLeave);
-        el.removeEventListener("click", onClick);
-        el.style.cursor = "";
-        releaseRenderer(renderer);
-        rt.dispose();
-        lensQuad.geometry.dispose();
-        lensMat.dispose();
-        panelGeometry.dispose();
-        pool.forEach((p) => p.mat.dispose());
-        sources.forEach((s) => s.tex?.dispose());
-        setCanvasOn(false);
-      };
-    };
-
-    const mm = gsap.matchMedia();
-    mm.add("(prefers-reduced-motion: no-preference)", () => setup());
-    return () => mm.revert();
-  }, [items, wheel, lensColor]);
-
-  useEffect(() => {
-    const el = captionRef.current;
-    if (!el || !canvasOn) return;
-    const tween = gsap.fromTo(el, { yPercent: 25, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: 0.4, ease: "power3.out" });
-    return () => {
-      tween.kill();
-    };
-  }, [active, canvasOn]);
-
-  const rise = (delay: number) => ({
-    initial: reduce ? false : { opacity: 0, y: 16 },
-    whileInView: { opacity: 1, y: 0 },
-    viewport: { once: true, margin: "0px 0px -8% 0px" },
-    transition: { duration: kit.base, ease: kit.ease, delay },
-  });
-
-  const current = items[active] ?? items[0];
+  const current = items[active];
+  const prevItem = items[(active - 1 + total) % total];
+  const nextItem = items[(active + 1) % total];
+  const counterLabel = `${String(active + 1).padStart(2, "0")} / ${String(total).padStart(2, "0")}`;
+  const tickCount = Math.max(1, (total - 1) * (MINOR_TICKS_PER_GAP + 1) + 1);
 
   return (
     <section
-      ref={wrapperRef}
-      aria-label={ariaLabel ?? title ?? "Showcase"}
-      className={cn("relative overflow-clip bg-background py-[var(--section-space)] text-foreground", className)}
+      aria-label={ariaLabel ?? title ?? "Project showcase"}
+      onKeyDown={onKeyDown}
+      tabIndex={-1}
+      className={`relative py-[var(--section-space)] text-foreground outline-none ${className}`}
     >
-      {(label || title || description) && (
-        <div className="mx-auto w-[var(--container)]">
-          <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] lg:items-end lg:gap-12">
-            <div className="min-w-0">
-              {label && (
-                <motion.div {...rise(0)} className="inline-flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-1.5 text-foreground/85">
-                  <Sparkle size={12} fill="currentColor" aria-hidden="true" />
-                  <p className="whitespace-nowrap text-[length:var(--text-small)]">{label}</p>
-                </motion.div>
-              )}
-              {title && <MutedAccentTitle as="h2" text={title} muted={mutedTitle} className="mt-5 max-w-[18ch] text-[length:var(--text-h1)]" />}
-            </div>
+      <div className="mx-auto w-[var(--container)]">
+        <div className="flex flex-col items-start justify-between gap-6 lg:flex-row lg:items-end">
+          <div className="min-w-0 max-w-[44rem]">
+            {label && (
+              <p className="font-mono text-[0.72rem] uppercase tracking-[0.18em] text-muted-foreground">
+                {label}
+              </p>
+            )}
+            <MutedAccentTitle
+              as="h2"
+              text={title}
+              muted={mutedTitle}
+              className="mt-4 text-[length:var(--text-h1)] font-normal leading-[1.03] tracking-[-0.02em]"
+            />
             {description && (
-              <div className="min-w-0">
-                <motion.p {...rise(0.12)} className="text-balance text-[length:var(--text-body-lg)] leading-[1.55] text-muted-foreground">
-                  {description}
-                </motion.p>
+              <p className="mt-4 max-w-[42rem] text-pretty text-[length:var(--text-body-lg)] leading-[1.55] text-muted-foreground">
+                {description}
+              </p>
+            )}
+          </div>
+
+          <div className="flex shrink-0 items-center gap-4">
+            <span
+              aria-live="polite"
+              className="font-mono text-[0.82rem] tracking-[0.14em] text-foreground tabular-nums"
+            >
+              {counterLabel}
+            </span>
+            {total > 1 && (
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  aria-label="Previous project"
+                  onClick={() => goTo(active - 1)}
+                  className="grid size-11 place-items-center rounded-full border border-border bg-card text-foreground transition-colors duration-300 hover:border-foreground/30 hover:bg-secondary focus-visible:border-foreground/50 focus-visible:outline-none"
+                >
+                  <ArrowLeft size={16} aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  aria-label="Next project"
+                  onClick={() => goTo(active + 1)}
+                  className="grid size-11 place-items-center rounded-full border border-border bg-card text-foreground transition-colors duration-300 hover:border-foreground/30 hover:bg-secondary focus-visible:border-foreground/50 focus-visible:outline-none"
+                >
+                  <ArrowRight size={16} aria-hidden="true" />
+                </button>
               </div>
             )}
           </div>
         </div>
-      )}
 
-      <div className="relative mt-[clamp(2rem,4vw,3.5rem)] w-full">
-        <div className="relative h-[clamp(24rem,56svh,36rem)] w-full">
-          <canvas
-            ref={canvasRef}
-            aria-hidden="true"
-            className={cn(
-              "absolute inset-0 block size-full select-none [-webkit-tap-highlight-color:transparent] [-webkit-touch-callout:none]",
-              !canvasOn && "invisible",
-            )}
-          />
-          <div
-            className={cn(
-              "mx-auto flex h-full w-[var(--container)] snap-x snap-mandatory items-center gap-[var(--gap)] overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
-              canvasOn && "sr-only",
-            )}
-          >
-            {items.map((item, i) => {
-              const body = (
-                <article className="kit-card flex h-full flex-col overflow-hidden p-3">
-                  <div className="overflow-hidden rounded-[var(--radius-image)]">
-                    <Media
-                      src={item.image}
-                      alt={item.alt ?? item.title}
-                      loading="lazy"
-                      decoding="async"
-                      draggable={false}
-                      className="aspect-[4/3] h-[clamp(14rem,34svh,21rem)] w-auto object-cover"
-                    />
-                  </div>
-                  <div className="mt-3 px-1 pb-1">
-                    <h3 className="text-[length:var(--text-h3)] font-medium leading-[1.25] tracking-[-0.02em] text-foreground">{item.title}</h3>
-                    {item.subtitle && (
-                      <p className="mt-1 text-[length:var(--text-small)] leading-[1.45] text-muted-foreground">{item.subtitle}</p>
+        <div
+          onPointerDown={onPointerDown}
+          onPointerUp={onPointerUp}
+          className="relative mt-[clamp(2rem,4vw,3.25rem)] flex touch-pan-y select-none items-center justify-center gap-5 overflow-hidden"
+        >
+          {total > 2 && (
+            <button
+              type="button"
+              onClick={() => goTo(active - 1)}
+              aria-label={`View previous project: ${prevItem.title}`}
+              className="hidden h-[24rem] w-[14%] min-w-0 shrink-0 overflow-hidden rounded-2xl border border-border/70 bg-card/50 opacity-35 transition-opacity duration-300 hover:opacity-60 lg:block"
+            >
+              <Media
+                src={prevItem.image}
+                alt={prevItem.alt ?? prevItem.title}
+                loading="lazy"
+                decoding="async"
+                draggable={false}
+                className="size-full object-cover saturate-[0.6]"
+              />
+            </button>
+          )}
+
+          <div className="relative w-full max-w-[54rem] min-w-0 flex-1 overflow-hidden rounded-2xl border border-border bg-card">
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.article
+                key={`${current.title}-${active}`}
+                initial={reduce ? false : { opacity: 0, x: direction * 28 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={reduce ? undefined : { opacity: 0, x: direction * -28 }}
+                transition={{ duration: Math.min(base, 0.48), ease }}
+                className="flex flex-col"
+              >
+                <div className="relative aspect-[16/10] w-full overflow-hidden bg-background">
+                  <Media
+                    src={current.image}
+                    alt={current.alt ?? current.title}
+                    decoding="async"
+                    draggable={false}
+                    className="size-full object-cover"
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 bg-gradient-to-t from-card via-card/15 to-transparent"
+                  />
+                  <div className="absolute left-4 top-4 flex flex-wrap items-center gap-2 sm:left-6 sm:top-6">
+                    {current.category && (
+                      <span className="rounded-full border border-white/20 bg-background/75 px-3 py-1 font-mono text-[0.68rem] uppercase tracking-[0.14em] text-foreground backdrop-blur-md">
+                        {current.category}
+                      </span>
+                    )}
+                    {current.year && (
+                      <span className="rounded-full border border-white/20 bg-background/75 px-3 py-1 font-mono text-[0.68rem] tracking-[0.12em] text-foreground/85 tabular-nums backdrop-blur-md">
+                        {current.year}
+                      </span>
                     )}
                   </div>
-                </article>
-              );
-              const key = `${item.title}-${item.image}`;
-              return item.href ? (
-                <a
-                  key={key}
-                  href={item.href}
-                  ref={(node) => {
-                    itemRefs.current[i] = node;
-                  }}
-                  className="flex-none snap-center"
-                >
-                  {body}
-                </a>
-              ) : (
-                <div
-                  key={key}
-                  ref={(node) => {
-                    itemRefs.current[i] = node;
-                  }}
-                  className="flex-none snap-center"
-                >
-                  {body}
                 </div>
-              );
-            })}
+
+                <div className="flex flex-col justify-between gap-6 p-6 sm:flex-row sm:items-end sm:p-8">
+                  <div className="min-w-0">
+                    <p className="font-mono text-[0.7rem] uppercase tracking-[0.16em] text-muted-foreground tabular-nums">
+                      Project {String(active + 1).padStart(2, "0")}
+                    </p>
+                    <h3 className="mt-2 font-serif text-[clamp(1.75rem,1.4rem+1.2vw,2.5rem)] font-normal leading-[1.06] tracking-[-0.02em] text-foreground">
+                      {current.title}
+                    </h3>
+                    {(current.summary ?? current.subtitle) && (
+                      <p className="mt-2.5 max-w-[46ch] text-pretty text-[length:var(--text-body)] leading-[1.55] text-muted-foreground">
+                        {current.summary ?? current.subtitle}
+                      </p>
+                    )}
+                  </div>
+
+                  {current.href && (
+                    <a
+                      href={current.href}
+                      className="btn-primary shrink-0 self-start sm:self-end"
+                    >
+                      {current.ctaLabel ?? "View project"}
+                      <ArrowUpRight size={15} aria-hidden="true" />
+                    </a>
+                  )}
+                </div>
+              </motion.article>
+            </AnimatePresence>
           </div>
+
+          {total > 2 && (
+            <button
+              type="button"
+              onClick={() => goTo(active + 1)}
+              aria-label={`View next project: ${nextItem.title}`}
+              className="hidden h-[24rem] w-[14%] min-w-0 shrink-0 overflow-hidden rounded-2xl border border-border/70 bg-card/50 opacity-35 transition-opacity duration-300 hover:opacity-60 lg:block"
+            >
+              <Media
+                src={nextItem.image}
+                alt={nextItem.alt ?? nextItem.title}
+                loading="lazy"
+                decoding="async"
+                draggable={false}
+                className="size-full object-cover saturate-[0.6]"
+              />
+            </button>
+          )}
         </div>
 
-        {canvasOn && current && (
-          <div className="mx-auto mt-6 flex w-[var(--container)] flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <div ref={captionRef} aria-live="polite" className="min-w-0">
-              <h3 className="text-[length:var(--text-h3)] font-medium leading-[1.25] tracking-[-0.02em] text-foreground [overflow-wrap:anywhere]">
-                {current.title}
-              </h3>
-              {current.subtitle && (
-                <p className="mt-1 text-[length:var(--text-small)] leading-[1.45] text-muted-foreground [overflow-wrap:anywhere]">
-                  {current.subtitle}
-                </p>
-              )}
+        {total > 1 && (
+          <div className="mx-auto mt-8 max-w-[54rem]">
+            <div
+              role="tablist"
+              aria-label="Choose project"
+              className="relative flex items-end justify-between gap-1 border-b border-border/80 pb-3"
+            >
+              {Array.from({ length: tickCount }, (_, tickIdx) => {
+                const isMajor = tickIdx % (MINOR_TICKS_PER_GAP + 1) === 0;
+                const stopIndex = Math.round(tickIdx / (MINOR_TICKS_PER_GAP + 1));
+                const activeTick = active * (MINOR_TICKS_PER_GAP + 1);
+                const distance = Math.abs(tickIdx - activeTick);
+                const isCurrent = tickIdx === activeTick;
+                const isPassed = tickIdx < activeTick;
+
+                if (!isMajor) {
+                  return (
+                    <span
+                      key={`tick-${tickIdx}`}
+                      aria-hidden="true"
+                      className={`w-px rounded-full transition-all duration-300 ${
+                        distance <= 2
+                          ? "h-3.5 bg-foreground/55"
+                          : isPassed
+                            ? "h-2.5 bg-foreground/30"
+                            : "h-2 bg-border"
+                      }`}
+                    />
+                  );
+                }
+
+                const stopItem = items[stopIndex];
+                return (
+                  <button
+                    key={`stop-${stopItem.title}-${stopIndex}`}
+                    type="button"
+                    role="tab"
+                    aria-selected={isCurrent}
+                    aria-label={`${String(stopIndex + 1).padStart(2, "0")}: ${stopItem.title}`}
+                    onClick={() => goTo(stopIndex)}
+                    className="group flex flex-col items-center gap-2 focus-visible:outline-none"
+                  >
+                    <span
+                      aria-hidden="true"
+                      className={`w-0.5 rounded-full transition-all duration-300 ${
+                        isCurrent
+                          ? "h-7 bg-foreground"
+                          : isPassed
+                            ? "h-4 bg-foreground/50 group-hover:bg-foreground/80"
+                            : "h-3.5 bg-muted-foreground/45 group-hover:bg-foreground/75"
+                      }`}
+                    />
+                  </button>
+                );
+              })}
             </div>
-            <div className="flex shrink-0 items-center gap-2">
-              <p className="mr-2 whitespace-nowrap text-[length:var(--text-small)] tabular-nums text-muted-foreground">
-                {`${String(active + 1).padStart(2, "0")} / ${String(items.length).padStart(2, "0")}`}
-              </p>
-              <button
-                type="button"
-                aria-label="Previous slide"
-                onClick={() => goRef.current(-1)}
-                className="grid size-11 cursor-pointer place-items-center rounded-lg border border-border bg-card text-foreground transition-[opacity,background-color] duration-300 hover:bg-secondary"
-              >
-                <ArrowLeft size={16} aria-hidden="true" />
-              </button>
-              <button
-                type="button"
-                aria-label="Next slide"
-                onClick={() => goRef.current(1)}
-                className="grid size-11 cursor-pointer place-items-center rounded-lg border border-border bg-card text-foreground transition-[opacity,background-color] duration-300 hover:bg-secondary"
-              >
-                <ArrowRight size={16} aria-hidden="true" />
-              </button>
+
+            <div className="mt-3 flex items-center justify-between gap-4 font-mono text-[0.7rem] uppercase tracking-[0.14em] text-muted-foreground tabular-nums">
+              <span>{counterLabel}</span>
+              <span className="truncate text-foreground/85">{current.title}</span>
+              <span className="hidden sm:inline">Arrow keys or click ruler</span>
             </div>
           </div>
         )}

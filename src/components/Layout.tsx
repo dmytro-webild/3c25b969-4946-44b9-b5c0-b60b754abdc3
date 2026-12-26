@@ -26,6 +26,10 @@ export default function Layout() {
               href: "#pricing"
             },
             {
+              name: "Reviews",
+              href: "#testimonial"
+            },
+            {
               name: "FAQ",
               href: "#faq"
             }
@@ -46,7 +50,16 @@ export default function Layout() {
       <footer data-webild-section="Footer" id="footer" data-section="footer">
         <FooterSubscribeWordmark
           brand="BST(BHORIA SMART TECH)"
-          description="Upgrade your business identity with smart NFC cards and high-performance web development solutions."
+          eyebrow="Start a Project"
+          heading="Let’s build your next smart connection."
+          responseLine="Typical response within one business day."
+          cta={{
+            text: "Send Inquiry",
+            href: "#contact"
+          }}
+          backdropSrc="photo://minimal dark matte black studio hardware desk moody lighting abstract"
+          backdropAlt="Dark minimalist studio backdrop"
+          description="Smart NFC cards and high-performance web development solutions built for instant connection."
           subscribe={{
             placeholder: "Enter your email address",
             button: "Subscribe"
@@ -104,6 +117,10 @@ export default function Layout() {
                 {
                   text: "Why Smart NFC",
                   href: "#integrations"
+                },
+                {
+                  text: "Client Perspectives",
+                  href: "#testimonial"
                 },
                 {
                   text: "Contact Us",
