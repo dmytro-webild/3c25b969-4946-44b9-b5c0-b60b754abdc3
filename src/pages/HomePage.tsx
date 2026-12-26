@@ -469,7 +469,7 @@ export default function HomePage() {
           items={[
             {
               name: "Starter",
-              price: "₹4599",
+              price: "₹4,599",
               period: "/project",
               description: "Entry & landing page website built as a clean 1-page site ready to launch fast.",
               features: [
@@ -486,7 +486,7 @@ export default function HomePage() {
             },
             {
               name: "Flow",
-              price: "14999/project",
+              price: "₹14,599/project",
               description: "Built for small businesses, agencies, and growing brands that need a multi-page presence.",
               features: [
                 "Up to 5 pages",
@@ -502,7 +502,7 @@ export default function HomePage() {
             },
             {
               name: "Hype",
-              price: "Custom",
+              price: "₹24,999/project",
               description: "Premium high-performance website built for speed, SEO visibility, and standout visuals.",
               features: [
                 "Up to 10 pages",
@@ -519,7 +519,7 @@ export default function HomePage() {
             },
             {
               name: "Popular",
-              price: "Custom",
+              price: "₹39,999/project",
               featured: true,
               description: "Custom full-stack web app for SaaS, portals, and data-driven websites.",
               features: [
