@@ -18,6 +18,10 @@ export default function Layout() {
               href: "#integrations"
             },
             {
+              name: "Showcase",
+              href: "#showcase"
+            },
+            {
               name: "Pricing",
               href: "#pricing"
             },

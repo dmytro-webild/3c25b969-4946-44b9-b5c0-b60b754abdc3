@@ -1,6 +1,7 @@
 import ScreenWellHero from "@/components/showcase/ScreenWellHero";
 import FeaturesFluidUseCases from "@/components/sections/features/FeaturesFluidUseCases";
 import IntegrationsTileGrid from "@/components/sections/features/IntegrationsTileGrid";
+import LiquidGlassCarousel from "@/components/library/osmo/sliders/LiquidGlassCarousel";
 import PricingFluidPlans from "@/components/sections/pricing/PricingFluidPlans";
 import TestimonialGlassSlider from "@/components/sections/testimonial/TestimonialGlassSlider";
 import FaqStickyAccordion from "@/components/sections/faq/FaqStickyAccordion";
@@ -293,6 +294,66 @@ export default function HomePage() {
               name: "Lead Contact Form",
               category: "Inquiries",
               icon: "Send"
+            }
+          ]}
+        />
+      </div>
+
+      <div id="showcase" data-webild-section="LiquidGlassCarousel" data-webild-section-id="LiquidGlassCarousel-1" data-section="showcase">
+        <LiquidGlassCarousel
+          label="Showcase"
+          title="Built for Every Tap and Screen"
+          mutedTitle="Every Tap and Screen"
+          description="Browse our smart NFC cards and custom web solutions built to turn every handshake and visit into a fast connection."
+          items={[
+            {
+              image: "https://img.b2bpic.net/free-photo/closeup-credit-card-smartphone-woman-s-hands_273609-15495.jpg",
+              title: "Single-Tap NFC",
+              subtitle: "Share contacts and profiles instantly with no app download",
+              alt: "Close-up of a smart card tapped against a smartphone",
+              href: "#pricing"
+            },
+            {
+              image: "https://img.b2bpic.net/free-photo/top-view-empty-business-card_23-2148498257.jpg",
+              title: "Google Review Card",
+              subtitle: "Dedicated NFC card for instant Google review collection",
+              alt: "Minimal business card viewed from above",
+              href: "#pricing"
+            },
+            {
+              image: "https://img.b2bpic.net/free-photo/close-up-hands-holding-smartphone_23-2149303372.jpg",
+              title: "Social Trio Card",
+              subtitle: "Direct links to Google, WhatsApp, and Instagram in one tap",
+              alt: "Hands holding a smartphone for quick social sharing",
+              href: "#pricing"
+            },
+            {
+              image: "https://img.b2bpic.net/free-photo/computer-dark-room-with-graphs-screen_169016-48771.jpg",
+              title: "Web Performance",
+              subtitle: "Custom business websites deployed in under 48 hours",
+              alt: "Computer screen showing analytics graphs in a dark studio",
+              href: "#services"
+            },
+            {
+              image: "https://img.b2bpic.net/free-photo/high-angle-smartphone-tickets-table_23-2149340919.jpg",
+              title: "Digital Menus",
+              subtitle: "Full stack NFC cards connected to live menu updates",
+              alt: "Smartphone and printed cards arranged on a table",
+              href: "#pricing"
+            },
+            {
+              image: "https://img.b2bpic.net/free-photo/expert-artist-woman-editing-digital-photos-copy-space-computer_482257-118970.jpg",
+              title: "Self-Editable Builds",
+              subtitle: "Update your website content effortlessly anytime after launch",
+              alt: "Designer editing digital content on a computer screen",
+              href: "#services"
+            },
+            {
+              image: "https://img.b2bpic.net/free-photo/employee-working-marketing-setting_23-2151871193.jpg",
+              title: "Stock Management",
+              subtitle: "Integrated management tools tailored for growing businesses",
+              alt: "Team member managing business operations in a modern workspace",
+              href: "#contact"
             }
           ]}
         />
