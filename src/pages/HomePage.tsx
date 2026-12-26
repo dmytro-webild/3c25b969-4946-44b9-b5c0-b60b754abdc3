@@ -11,7 +11,8 @@ export default function HomePage() {
     <>
       <div id="hero" data-webild-section="ScreenWellHero" data-webild-section-id="ScreenWellHero-1" data-section="hero">
         <ScreenWellHero
-          title="Upgrade Your Business Identity"
+          title=""
+          scrollHint="scroll dive in"
           align="left"
           screens={[
             {
