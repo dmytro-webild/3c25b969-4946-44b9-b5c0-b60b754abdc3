@@ -469,14 +469,14 @@ export default function HomePage() {
           items={[
             {
               name: "Business Website",
-              price: "Custom",
+              price: "₹4999 ",
               period: "/project",
-              description: "Fast, sleek custom business website built so you can edit content yourself after launch.",
+              description: "Entry/landing page-for protfolios & single event....",
               features: [
-                "Responsive custom website build",
+                "1 page landing website",
                 "Self-editable content setup",
-                "Deployment in under 48 hours",
-                "Lead contact form integration"
+                "Mobile-responsible design",
+                ""
               ],
               button: {
                 text: "Get Started",
@@ -485,7 +485,7 @@ export default function HomePage() {
             },
             {
               name: "Digital Menu",
-              price: "Custom",
+              price: "₹14,999",
               period: "/project",
               description: "Interactive digital menu connected directly to smart NFC cards for instant updates.",
               features: [
@@ -501,7 +501,7 @@ export default function HomePage() {
             },
             {
               name: "Web + Stock System",
-              price: "Custom",
+              price: "₹24,999",
               period: "/project",
               description: "Complete web solution combining a self-editable website, digital menu, and stock management.",
               features: [
