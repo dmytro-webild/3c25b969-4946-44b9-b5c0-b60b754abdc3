@@ -87,7 +87,7 @@ export default function HomePage() {
                   },
                   {
                     name: "Full Stack Card",
-                    status: "Digital Menu",
+                    status: "450 ruppe",
                     tone: "pending"
                   }
                 ],
