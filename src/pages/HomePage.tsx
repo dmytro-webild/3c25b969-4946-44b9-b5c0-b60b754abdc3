@@ -469,7 +469,7 @@ export default function HomePage() {
           items={[
             {
               name: "Starter",
-              price: "₹4,999",
+              price: "₹4599",
               period: "/project",
               description: "Entry & landing page website built as a clean 1-page site ready to launch fast.",
               features: [
@@ -486,7 +486,7 @@ export default function HomePage() {
             },
             {
               name: "Flow",
-              price: "Custom",
+              price: "14999/project",
               description: "Built for small businesses, agencies, and growing brands that need a multi-page presence.",
               features: [
                 "Up to 5 pages",
