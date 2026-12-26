@@ -227,7 +227,7 @@ export default function HomePage() {
           }}
           secondaryButton={{
             text: "View Pricing",
-            href: "#pricing"
+            href: "#web-pricing"
           }}
           items={[
             {
@@ -452,6 +452,66 @@ export default function HomePage() {
               ],
               button: {
                 text: "Send Inquiry",
+                href: "#contact"
+              }
+            }
+          ]}
+        />
+      </div>
+
+      <div id="web-pricing" data-webild-section="PricingFluidPlans" data-webild-section-id="PricingFluidPlans-2" data-section="web-pricing">
+        <PricingFluidPlans
+          className="border-t border-border"
+          label="Web Pricing"
+          title="Custom Web Development Plans"
+          mutedTitle="Built for Growth"
+          description="Fast, self-editable websites, live digital menus, and stock management systems built around how your business runs."
+          items={[
+            {
+              name: "Business Website",
+              price: "Custom",
+              period: "/project",
+              description: "Fast, sleek custom business website built so you can edit content yourself after launch.",
+              features: [
+                "Responsive custom website build",
+                "Self-editable content setup",
+                "Deployment in under 48 hours",
+                "Lead contact form integration"
+              ],
+              button: {
+                text: "Get Started",
+                href: "#contact"
+              }
+            },
+            {
+              name: "Digital Menu",
+              price: "Custom",
+              period: "/project",
+              description: "Interactive digital menu connected directly to smart NFC cards for instant updates.",
+              features: [
+                "Live digital menu system",
+                "Smart NFC card integration",
+                "Zero app download required",
+                "Easy menu item edits anytime"
+              ],
+              button: {
+                text: "Get Started",
+                href: "#contact"
+              }
+            },
+            {
+              name: "Web + Stock System",
+              price: "Custom",
+              period: "/project",
+              description: "Complete web solution combining a self-editable website, digital menu, and stock management.",
+              features: [
+                "Custom editable business website",
+                "Digital menu integration",
+                "Live stock management service",
+                "Analytics and setup support"
+              ],
+              button: {
+                text: "Get Started",
                 href: "#contact"
               }
             }

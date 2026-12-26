@@ -61,6 +61,10 @@ export default function Layout() {
               href: "/#pricing"
             },
             {
+              name: "Web Pricing",
+              href: "/#web-pricing"
+            },
+            {
               name: "FAQ",
               href: "/#faq"
             },
@@ -134,6 +138,10 @@ export default function Layout() {
                 {
                   text: "Stock Management Systems",
                   href: "/#web-services"
+                },
+                {
+                  text: "Web Pricing",
+                  href: "/#web-pricing"
                 }
               ]
             },
