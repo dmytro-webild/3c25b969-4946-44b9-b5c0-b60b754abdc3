@@ -5,6 +5,7 @@ import { Link } from "react-router-dom";
 import { AnimatePresence, animate, motion, useMotionValue, useMotionValueEvent, useReducedMotion, useScroll } from "motion/react";
 import { useKitMotion } from "@/components/kit/kitMotion";
 import useMenuDialog from "@/components/kit/useMenuDialog";
+import RevealCircleButton from "@/components/showcase/RevealCircleButton";
 
 type NavItem = { name: string; href: string };
 type Button = { text: string; href: string };
@@ -92,26 +93,22 @@ export default function NavbarLoginTab({
             </Link>
             <div className="ml-auto flex shrink-0 items-center gap-2">
               {secondaryButton && (
-                isInternalRoute(secondaryButton.href) ? (
-                  <Link to={secondaryButton.href} className="btn-secondary hidden lg:inline-flex">
-                    <p>{secondaryButton.text}</p>
-                  </Link>
-                ) : (
-                  <a href={secondaryButton.href} className="btn-secondary hidden lg:inline-flex">
-                    <p>{secondaryButton.text}</p>
-                  </a>
-                )
+                <RevealCircleButton
+                  href={secondaryButton.href}
+                  text={secondaryButton.text}
+                  variant="secondary"
+                  size="sm"
+                  className="hidden lg:inline-flex"
+                />
               )}
               {primaryButton && (
-                isInternalRoute(primaryButton.href) ? (
-                  <Link to={primaryButton.href} className="btn-primary hidden lg:inline-flex">
-                    <p>{primaryButton.text}</p>
-                  </Link>
-                ) : (
-                  <a href={primaryButton.href} className="btn-primary hidden lg:inline-flex">
-                    <p>{primaryButton.text}</p>
-                  </a>
-                )
+                <RevealCircleButton
+                  href={primaryButton.href}
+                  text={primaryButton.text}
+                  variant="primary"
+                  size="sm"
+                  className="hidden lg:inline-flex"
+                />
               )}
               <button
                 type="button"
@@ -179,26 +176,22 @@ export default function NavbarLoginTab({
                 className="mt-8 grid gap-2"
               >
                 {primaryButton && (
-                  isInternalRoute(primaryButton.href) ? (
-                    <Link to={primaryButton.href} onClick={() => setOpen(false)} className="btn-primary w-full">
-                      <p>{primaryButton.text}</p>
-                    </Link>
-                  ) : (
-                    <a href={primaryButton.href} onClick={() => setOpen(false)} className="btn-primary w-full">
-                      <p>{primaryButton.text}</p>
-                    </a>
-                  )
+                  <RevealCircleButton
+                    href={primaryButton.href}
+                    text={primaryButton.text}
+                    variant="primary"
+                    onClick={() => setOpen(false)}
+                    className="w-full"
+                  />
                 )}
                 {secondaryButton && (
-                  isInternalRoute(secondaryButton.href) ? (
-                    <Link to={secondaryButton.href} onClick={() => setOpen(false)} className="btn-secondary w-full">
-                      <p>{secondaryButton.text}</p>
-                    </Link>
-                  ) : (
-                    <a href={secondaryButton.href} onClick={() => setOpen(false)} className="btn-secondary w-full">
-                      <p>{secondaryButton.text}</p>
-                    </a>
-                  )
+                  <RevealCircleButton
+                    href={secondaryButton.href}
+                    text={secondaryButton.text}
+                    variant="secondary"
+                    onClick={() => setOpen(false)}
+                    className="w-full"
+                  />
                 )}
               </motion.div>
             )}

@@ -2,12 +2,13 @@ import { useRef } from "react";
 import { motion, useInView, useReducedMotion, useScroll, useTransform } from "motion/react";
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
-import { ArrowRight, Sparkle } from "lucide-react";
+import { Sparkle } from "lucide-react";
 import FluidPanel from "@/components/kit/FluidPanel";
 import MutedAccentTitle from "@/components/kit/MutedAccentTitle";
 import { useImageReady, useKitMotion } from "@/components/kit/kitMotion";
 import Media from "@/components/kit/Media";
 import { useSiteForm } from "@/components/kit/submitForm";
+import RevealCircleButton from "@/components/showcase/RevealCircleButton";
 
 const cn = (...inputs: ClassValue[]) => twMerge(clsx(inputs));
 
@@ -119,10 +120,14 @@ const ContactFluidForm = ({
               {messageLabel}
               <textarea name="message" rows={5} placeholder={placeholders?.message ?? "Tell us a little about your team"} className="min-h-32 w-full flex-1 resize-none rounded-lg border border-border bg-background px-3 py-3 text-[length:var(--text-body)] text-foreground placeholder:text-muted-foreground focus:border-foreground/40 focus:outline-none" />
             </label>
-            <button type="submit" disabled={form.sent || form.sending} aria-live="polite" className="btn-primary w-full">
-              {form.sent ? successText : form.sending ? sendingText : form.failed ? errorText : submitText}
-              <ArrowRight size={14} aria-hidden="true" />
-            </button>
+            <RevealCircleButton
+              type="submit"
+              disabled={form.sent || form.sending}
+              ariaLive="polite"
+              text={form.sent ? successText : form.sending ? sendingText : form.failed ? errorText : submitText}
+              variant="primary"
+              className="w-full"
+            />
           </motion.form>
           <motion.div
             ref={mediaRef}

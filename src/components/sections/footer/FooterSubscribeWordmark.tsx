@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
 import { useKitMotion } from "@/components/kit/kitMotion";
 import { useSiteForm } from "@/components/kit/submitForm";
+import RevealCircleButton from "@/components/showcase/RevealCircleButton";
 
 type NavLink = { text: string; href: string };
 type Column = { title: string; links: NavLink[] };
@@ -85,19 +86,32 @@ export default function FooterSubscribeWordmark({
               )}
             </Link>
             {description && <p className="mt-5 text-balance text-[length:var(--text-body)] leading-[1.55] text-muted-foreground">{description}</p>}
-            <form onSubmit={form.onSubmit} className="mt-6 flex h-11 w-full max-w-[22rem] overflow-hidden rounded-lg border border-border bg-card">
+            <form onSubmit={form.onSubmit} className="mt-6 w-full max-w-[26rem]">
               {form.honeypot}
-              <input
-                type="email"
-                name="email"
-                required
-                aria-label={subscribe.placeholder ?? "Email"}
-                placeholder={subscribe.placeholder}
-                className="min-w-0 flex-1 bg-transparent px-3 text-[length:var(--text-small)] text-foreground outline-none placeholder:text-muted-foreground"
-              />
-              <button type="submit" disabled={form.sent || form.sending} aria-live="polite" className="shrink-0 whitespace-nowrap bg-primary px-4 text-[length:var(--text-small)] font-medium text-primary-foreground transition-colors hover:bg-primary/90">
-                {form.sent ? successText : form.sending ? sendingText : form.failed ? errorText : subscribe.button}
-              </button>
+              <div className="flex flex-wrap items-center gap-2 sm:flex-nowrap">
+                <input
+                  type="email"
+                  name="email"
+                  required
+                  aria-label={subscribe.placeholder ?? "Email"}
+                  placeholder={subscribe.placeholder}
+                  className="h-[2.75rem] min-w-[11rem] flex-1 rounded-full border border-border bg-card px-4 text-[length:var(--text-small)] text-foreground outline-none transition-colors placeholder:text-muted-foreground focus:border-foreground/40"
+                />
+                <RevealCircleButton
+                  type="submit"
+                  disabled={form.sent || form.sending}
+                  ariaLive="polite"
+                  text={form.sending ? sendingText : subscribe.button}
+                  variant="primary"
+                  size="sm"
+                  className="shrink-0"
+                />
+              </div>
+              {(form.sent || form.failed) && (
+                <p aria-live="polite" className="mt-2.5 text-[length:var(--text-label)] text-muted-foreground">
+                  {form.sent ? successText : errorText}
+                </p>
+              )}
             </form>
           </motion.div>
 

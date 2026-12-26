@@ -4,7 +4,6 @@ import { motion, useReducedMotion } from "motion/react";
 import { useLenis } from "lenis/react";
 import {
   ArrowLeft,
-  ArrowRight,
   Check,
   Clock,
   FileText,
@@ -19,6 +18,7 @@ import {
 import FluidPanel from "@/components/kit/FluidPanel";
 import MutedAccentTitle from "@/components/kit/MutedAccentTitle";
 import { useKitMotion } from "@/components/kit/kitMotion";
+import RevealCircleButton from "@/components/showcase/RevealCircleButton";
 
 export type PolicyIconName =
   | "clock"
@@ -141,19 +141,20 @@ export default function PolicyPageLayout({
             {contactCard.description}
           </p>
           <div className="mt-5 flex flex-col gap-2.5">
-            <Link
+            <RevealCircleButton
               to={contactCard.primaryLink.to}
-              className="inline-flex min-h-10 w-full items-center justify-center gap-2 whitespace-nowrap rounded-[var(--radius-button)] bg-white px-4 text-[length:var(--text-small)] font-medium text-black transition-opacity duration-300 hover:opacity-90"
-            >
-              {contactCard.primaryLink.text}
-              <ArrowRight size={14} aria-hidden="true" />
-            </Link>
-            <Link
+              text={contactCard.primaryLink.text}
+              variant="light"
+              size="sm"
+              className="w-full"
+            />
+            <RevealCircleButton
               to={contactCard.secondaryLink.to}
-              className="inline-flex min-h-10 w-full items-center justify-center whitespace-nowrap rounded-[var(--radius-button)] border border-white/25 bg-white/10 px-4 text-[length:var(--text-small)] font-medium text-white transition-colors duration-300 hover:bg-white/15"
-            >
-              {contactCard.secondaryLink.text}
-            </Link>
+              text={contactCard.secondaryLink.text}
+              variant="glass"
+              size="sm"
+              className="w-full"
+            />
           </div>
         </div>
       </FluidPanel>
