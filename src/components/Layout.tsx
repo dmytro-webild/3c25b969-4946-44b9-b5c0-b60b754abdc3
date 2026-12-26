@@ -57,8 +57,8 @@ export default function Layout() {
             text: "Send Inquiry",
             href: "#contact"
           }}
-          backdropSrc="photo://minimal dark matte black studio hardware desk moody lighting abstract"
-          backdropAlt="Dark minimalist studio backdrop"
+          backdropSrc="https://img.b2bpic.net/free-photo/front-view-desk-concept-with-copy-space_23-2148459728.jpg"
+          backdropAlt="Front view of desk concept with copy space"
           description="Smart NFC cards and high-performance web development solutions built for instant connection."
           subscribe={{
             placeholder: "Enter your email address",
