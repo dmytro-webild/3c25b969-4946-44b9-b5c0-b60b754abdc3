@@ -25,36 +25,36 @@ export default function HomePage() {
           }}
           screens={[
             {
-              imageSrc: "photo://matte black nfc smart business card tapping smartphone",
-              imageAlt: "Smart NFC business card tapping a smartphone"
+              imageSrc: "https://img.b2bpic.net/free-photo/front-view-young-male-courier-green-shirt-green-cap-holding-white-card-using-his-smartphone-yellow_140725-21572.jpg",
+              imageAlt: "Front view young male courier in green shirt green cap holding white card using his smartphone on yellow"
             },
             {
-              imageSrc: "photo://modern dark website dashboard interface on laptop screen",
-              imageAlt: "Custom web dashboard interface on a laptop"
+              imageSrc: "https://img.b2bpic.net/free-photo/computer-dark-room-with-graphs-screen_169016-48771.jpg",
+              imageAlt: "Computer in a dark room with graphs on the screen"
             },
             {
-              imageSrc: "photo://contactless payment nfc card close up dark studio",
-              imageAlt: "Contactless NFC smart card in dark studio lighting"
+              imageSrc: "https://img.b2bpic.net/free-photo/closeup-credit-card-smartphone-woman-s-hands_273609-15495.jpg",
+              imageAlt: "Closeup of credit card and smartphone in womans hands"
             },
             {
-              imageSrc: "photo://web developer coding responsive business website monitor",
-              imageAlt: "Responsive business website development setup"
+              imageSrc: "https://img.b2bpic.net/free-photo/expert-artist-woman-editing-digital-photos-copy-space-computer_482257-118970.jpg",
+              imageAlt: "Expert artist woman editing digital photos next to copy space on computer"
             },
             {
-              imageSrc: "photo://smartphone showing digital business card profile minimalist",
-              imageAlt: "Digital business card profile on a smartphone"
+              imageSrc: "https://img.b2bpic.net/free-photo/high-angle-smartphone-tickets-table_23-2149340919.jpg",
+              imageAlt: "High angle smartphone and tickets on table"
             },
             {
-              imageSrc: "photo://restaurant table digital qr nfc menu on smartphone",
-              imageAlt: "Digital menu accessed via smart NFC tap"
+              imageSrc: "https://img.b2bpic.net/free-photo/close-up-hands-holding-smartphone_23-2149303372.jpg",
+              imageAlt: "Close up hands holding smartphone"
             },
             {
-              imageSrc: "photo://minimalist luxury business cards flatlay dark background",
-              imageAlt: "Custom matte business cards on a dark surface"
+              imageSrc: "https://img.b2bpic.net/free-photo/top-view-empty-business-card_23-2148498257.jpg",
+              imageAlt: "Top view empty business card"
             },
             {
-              imageSrc: "photo://business analytics web application screen dark mode",
-              imageAlt: "Live tap and stock analytics web interface"
+              imageSrc: "https://img.b2bpic.net/free-photo/employee-working-marketing-setting_23-2151871193.jpg",
+              imageAlt: "Employee working in a marketing setting"
             }
           ]}
         />
