@@ -519,7 +519,7 @@ export default function HomePage() {
             },
             {
               name: "Popular",
-              price: "₹39,999/project   ",
+              price: "₹39,999/projec   ",
               featured: true,
               description: "Custom full-stack web app for SaaS, portals, and data-driven websites.",
               features: [
