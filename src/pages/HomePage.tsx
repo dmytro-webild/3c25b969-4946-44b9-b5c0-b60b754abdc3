@@ -470,7 +470,7 @@ export default function HomePage() {
             {
               name: "Starter",
               price: "₹4,599",
-              period: "/project ",
+              period: "/project  ",
               description: "Entry & landing page website built as a clean 1-page site ready to launch fast.",
               features: [
                 "1-page landing website",
