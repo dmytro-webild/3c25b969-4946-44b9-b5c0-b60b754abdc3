@@ -502,7 +502,7 @@ export default function HomePage() {
             },
             {
               name: "Hype",
-              price: "₹24,999/project ",
+              price: "₹24,999/project  ",
               description: "Premium high-performance website built for speed, SEO visibility, and standout visuals.",
               features: [
                 "Up to 10 pages",
